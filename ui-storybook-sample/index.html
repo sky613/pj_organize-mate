@@ -1,0 +1,1756 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리 메이트 UX 시안</title>
+<style>
+/* ===== 토큰: 값은 이 블록과 시안별 블록에서만 정의한다 (DESIGN.md 토큰 표와 동일) ===== */
+:root {
+  /* 스튜디오(스토리북 바깥) */
+  --studio-bg: #E7E9EE; --studio-panel: #F7F8FA; --studio-ink: #1C2230; --studio-muted: #5B6476;
+  --studio-line: #C8CDD8; --studio-active: #1C2230; --studio-active-ink: #F7F8FA;
+  --focus-ring: #2F6BFF; --frame-edge: #232833;
+  --frame-shadow: 0 30px 60px -24px rgba(28, 34, 48, .45);
+  --font-ui: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  /* 간격 */
+  --sp-0: 0; --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px; --sp-7: 48px;
+  /* 타이포 (1.2 배율 근사) */
+  --fs-1: 12px; --fs-2: 14px; --fs-3: 16px; --fs-4: 19px; --fs-5: 23px; --fs-6: 30px; --fs-7: 40px; --fs-8: 56px;
+  --lh-tight: 1.12; --lh-body: 1.55; --lh-serif: 1.7;
+  --fw-regular: 400; --fw-medium: 500; --fw-bold: 700; --fw-black: 850;
+  --track-display: -0.02em;
+  /* 반경 */
+  --r-0: 0; --r-1: 3px; --r-2: 6px; --r-3: 12px; --r-4: 20px; --r-pill: 999px; --r-frame: 46px;
+  /* 선·크기 */
+  --bw-1: 1px; --bw-2: 2px; --bw-3: 3px; --bw-frame: 10px; --focus-w: 3px; --focus-off: 2px; --px1: 1px;
+  --frame-w: 390px; --frame-h: 844px; --studio-max: 1120px; --tap: 44px; --tap-s: 36px; --measure: 36ch;
+  --full: 100%; --half: 50%; --o-0: 0; --o-1: 1; --o-busy: .55; --scale-1: 1;
+  --stage-cols: minmax(0, 1fr) auto; --stage-cols-narrow: minmax(0, 1fr);
+  --z-bar: 2; --grow: 1; --order-first: -1; --span-all: 1 / -1; --col-1: 1; --col-2: 2; --row-span-2: 1 / span 2;
+  /* 모션 */
+  --dur: 220ms; --dur-slow: 420ms; --ease: cubic-bezier(.2, .7, .2, 1);
+}
+
+/* 시안 A: 물건 통장 */
+[data-concept="a"] {
+  --bg: #DCEAE2; --paper: #F4F9F5; --ink: #15305A; --muted: #506A80; --accent: #15305A; --accent-ink: #F4F9F5;
+  --line: #A9C7B9; --rule: #D5E5DC; --out: #A8281F; --in: #1F6A4A;
+  --danger: #A8281F; --danger-bg: #F8E3E0; --warn: #6E4B00; --warn-bg: #FBEFC8; --ok: #1F6A4A; --ok-bg: #DDF0E6; --info-bg: #E6EEF7;
+  --cmd-muted: #9FB3CC; --cmd-err: #FFB4AB;
+  --font-display: "Noto Serif KR", "AppleMyungjo", "Nanum Myeongjo", "Batang", Georgia, serif;
+  --font-body: var(--font-ui);
+  --r-card: var(--r-1); --r-btn: var(--r-1); --r-tag: var(--r-1); --r-note: var(--r-1); --r-field: var(--r-1);
+  --field-edge: #8FAFA1; --field-bg: #FFFFFF;
+  --shadow-card: 0 1px 0 #A9C7B9, 0 10px 24px -18px rgba(21, 48, 90, .55);
+  --pattern: repeating-radial-gradient(circle at 0 0, transparent 0 7px, rgba(21, 48, 90, .045) 7px 8px),
+             repeating-radial-gradient(circle at 100% 100%, transparent 0 9px, rgba(31, 106, 74, .06) 9px 10px);
+  --a-acct-cols: minmax(0, 1fr) auto; --a-cmd-cols: minmax(0, 1fr) auto;
+  --a-col-time: 3.4em; --a-col-num: 2.6em;
+  --stamp-rot: -7deg; --stamp-from: 1.6;
+}
+
+/* 시안 B: 길 안내 표지 */
+[data-concept="b"] {
+  --bg: #D7DAD4; --paper: #ECEEE9; --ink: #18211C; --muted: #4D5852; --accent: #0E6A47; --accent-ink: #FFFFFF;
+  --line: #B2B8AF; --plate: #0E6A47; --plate-ink: #FFFFFF; --plate-soft: #CBE6D8; --plate-dim: #7FB89C;
+  --current: #F4B400; --current-ink: #1A1500; --pole: #8A918B;
+  --danger: #B3261E; --danger-bg: #FBE4E1; --warn: #6E4E00; --warn-bg: #FFEFC2; --ok: #0E6A47; --ok-bg: #DCEFE5; --info-bg: #E2E8E3;
+  --font-display: "Arial Narrow", "Roboto Condensed", "Helvetica Neue", var(--font-ui);
+  --font-body: var(--font-ui);
+  --r-plate: 10px; --r-plate-inner: 6px; --r-btn: 10px; --r-tag: 6px; --r-note: 10px; --r-field: 8px;
+  --field-edge: #8A918B; --field-bg: #FFFFFF;
+  --plate-shadow: inset 0 0 0 3px #0E6A47, inset 0 0 0 5px #FFFFFF, 0 3px 0 #0A4F35;
+  --current-shadow: inset 0 0 0 3px #F4B400, inset 0 0 0 5px #1A1500, 0 3px 0 #A57A00;
+  --o-passed: .55;
+  --arrow-up: polygon(50% 0, 100% 50%, 66% 50%, 66% 100%, 34% 100%, 34% 50%, 0 50%);
+  --b-arrow: 22px; --b-pole-w: 8px; --b-pole-x: 10px; --b-pole-gap: 34px;
+  --b-steps-cols: repeat(3, minmax(0, 1fr)); --b-search-cols: minmax(0, 1fr) auto;
+  --b-dest-cols: minmax(0, 1fr) auto; --b-sign-cols: auto minmax(0, 1fr); --b-stepper-cols: var(--tap) minmax(0, 1fr) var(--tap);
+  --b-dest-h: 72px; --b-viewfinder-h: 120px; --viewfinder-bg: #2B332E;
+  --viewfinder-shadow: inset 0 0 0 3px #F4B400; --radio-picked-shadow: inset 0 0 0 2px #0E6A47;
+}
+
+/* 시안 C: 꺼낼 목록 */
+[data-concept="c"] {
+  --bg: #E4DFF0; --paper: #FBFAFE; --ink: #2C2356; --muted: #665E8C; --accent: #5A3FCF; --accent-ink: #FFFFFF;
+  --line: #CEC6E8; --mark: #E3F46E; --mark-ink: #2C2356;
+  --danger: #B0263E; --danger-bg: #FBE2E8; --warn: #6E4E00; --warn-bg: #FFF0C4; --ok: #2F6B3A; --ok-bg: #E3F2DF; --info-bg: #ECE8F8;
+  --font-display: var(--font-ui); --font-body: var(--font-ui);
+  --r-chip: var(--r-pill); --r-btn: var(--r-pill); --r-tag: var(--r-pill); --r-note: var(--r-3); --r-field: var(--r-pill);
+  --field-edge: #B8AEDD; --field-bg: #FFFFFF;
+  --shadow-card: 0 14px 30px -22px rgba(44, 35, 86, .6);
+  --chip-picked-shadow: 0 2px 0 #2C2356;
+  --perf: radial-gradient(circle at 50% 0, #E4DFF0 5px, transparent 6px);
+  --perf-size: 18px 10px;
+  --mark-stroke: linear-gradient(#E3F46E, #E3F46E);
+  --mark-off: 0% 45%; --mark-on: 100% 45%; --mark-pos: 0 90%;
+  --c-filter-cols: minmax(0, 1fr) auto; --c-line-cols: minmax(0, 1fr) auto; --c-box: 22px;
+  --c-step-cols: var(--tap-s) auto var(--tap-s);
+}
+
+/* ===== 기본 ===== */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: var(--sp-0); background: var(--studio-bg); color: var(--studio-ink); font-family: var(--font-ui); font-size: var(--fs-3); line-height: var(--lh-body); }
+h1, h2, h3, p, ol, ul, fieldset, figure { margin: var(--sp-0); }
+ol, ul { padding: var(--sp-0); list-style: none; }
+fieldset { border: none; padding: var(--sp-0); min-width: var(--sp-0); }
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+[aria-disabled="true"] { cursor: progress; opacity: var(--o-busy); }
+:focus-visible { outline: var(--focus-w) solid var(--focus-ring); outline-offset: var(--focus-off); }
+.sr-only { position: absolute; width: var(--px1); height: var(--px1); overflow: hidden; clip-path: inset(var(--half)); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* ===== 스튜디오 ===== */
+.studio { max-width: var(--studio-max); margin-inline: auto; padding: var(--sp-5) var(--sp-4) var(--sp-7); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-4); margin-bottom: var(--sp-5); }
+.bar-name { font-weight: var(--fw-bold); margin-right: auto; }
+.seg { display: inline-flex; flex-wrap: wrap; gap: var(--sp-1); padding: var(--sp-1); background: var(--studio-panel); border: var(--bw-1) solid var(--studio-line); border-radius: var(--r-pill); }
+.seg button { min-height: var(--tap-s); padding: var(--sp-1) var(--sp-3); border: none; background: transparent; border-radius: var(--r-pill); font-size: var(--fs-2); }
+.seg button[aria-pressed="true"] { background: var(--studio-active); color: var(--studio-active-ink); }
+.stage { display: grid; grid-template-columns: var(--stage-cols); gap: var(--sp-6); align-items: start; }
+.side { display: grid; gap: var(--sp-4); font-size: var(--fs-2); }
+.side-card { display: grid; gap: var(--sp-3); padding: var(--sp-4); background: var(--studio-panel); border: var(--bw-1) solid var(--studio-line); border-radius: var(--r-3); }
+.side-card[hidden] { display: none; }
+.side-card h2 { font-size: var(--fs-4); line-height: var(--lh-tight); }
+.side-card h3 { font-size: var(--fs-2); color: var(--studio-muted); font-weight: var(--fw-bold); }
+.side-card p { max-width: var(--measure); color: var(--studio-muted); }
+.side-flow { display: grid; gap: var(--sp-1); counter-reset: flow; }
+.side-flow li { counter-increment: flow; }
+.side-flow li::before { content: counter(flow) ". "; font-weight: var(--fw-bold); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.side-chip, .story-btn { min-height: var(--tap-s); padding: var(--sp-1) var(--sp-3); background: var(--studio-bg); border: var(--bw-1) solid var(--studio-line); border-radius: var(--r-pill); font-size: var(--fs-2); }
+.story-btn[aria-pressed="true"] { background: var(--studio-active); color: var(--studio-active-ink); border-color: var(--studio-active); }
+.story-group { display: grid; gap: var(--sp-2); }
+.server-field { display: grid; gap: var(--sp-1); }
+.server-field legend { font-weight: var(--fw-bold); margin-bottom: var(--sp-1); }
+.server-field label { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: var(--tap-s); padding: var(--sp-0) var(--sp-3); background: var(--studio-bg); border: var(--bw-1) solid var(--studio-line); border-radius: var(--r-pill); cursor: pointer; }
+.server-field label:has(input:checked) { background: var(--studio-active); color: var(--studio-active-ink); border-color: var(--studio-active); }
+.server-field input { accent-color: var(--studio-active-ink); }
+.reset { justify-self: start; min-height: var(--tap-s); padding: var(--sp-1) var(--sp-3); background: transparent; border: var(--bw-1) solid var(--studio-ink); border-radius: var(--r-pill); }
+.device { display: grid; justify-items: center; gap: var(--sp-2); position: sticky; top: var(--sp-4); }
+.device-caption { font-size: var(--fs-1); color: var(--studio-muted); }
+.phone { width: min(var(--frame-w), var(--full)); height: var(--frame-h); border: var(--bw-frame) solid var(--frame-edge); border-radius: var(--r-frame); overflow: hidden; background: var(--bg); box-shadow: var(--frame-shadow); }
+.viewport { height: var(--full); overflow-y: auto; overscroll-behavior: contain; background: var(--bg); }
+@media (max-width: 860px) {
+  .stage { grid-template-columns: var(--stage-cols-narrow); }
+  .device { position: static; order: var(--order-first); }
+}
+
+/* ===== 시안 공통 부품 (값은 시안 토큰) ===== */
+.scr { min-height: var(--full); display: flex; flex-direction: column; color: var(--ink); font-family: var(--font-body); }
+.story-stage { min-height: var(--full); padding: var(--sp-6) var(--sp-4); display: grid; align-content: start; gap: var(--sp-3); color: var(--ink); font-family: var(--font-body); background: var(--bg); }
+.story-note { font-size: var(--fs-1); color: var(--muted); }
+.role-tag { font-size: var(--fs-1); padding: var(--sp-1) var(--sp-2); border: var(--bw-1) solid currentColor; border-radius: var(--r-tag); white-space: nowrap; }
+.btn { min-height: var(--tap); padding: var(--sp-2) var(--sp-4); border: var(--bw-2) solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: var(--r-btn); font-weight: var(--fw-bold); }
+.btn--ghost { background: transparent; color: var(--accent); }
+.btn--danger { background: var(--danger); border-color: var(--danger); color: var(--accent-ink); }
+.note { display: grid; gap: var(--sp-1); padding: var(--sp-3) var(--sp-4); border-radius: var(--r-note); background: var(--note-bg, var(--info-bg)); border-left: var(--bw-3) solid var(--note-edge, var(--accent)); color: var(--ink); font-size: var(--fs-2); }
+.note--danger { --note-bg: var(--danger-bg); --note-edge: var(--danger); }
+.note--warn { --note-bg: var(--warn-bg); --note-edge: var(--warn); }
+.note--ok { --note-bg: var(--ok-bg); --note-edge: var(--ok); }
+.note--info { --note-bg: var(--info-bg); --note-edge: var(--muted); }
+.note-title { font-weight: var(--fw-bold); font-size: var(--fs-3); }
+.note-help { color: var(--muted); }
+.note-list { display: grid; gap: var(--sp-1); }
+.note-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+.flag { display: inline-block; font-size: var(--fs-1); font-weight: var(--fw-bold); color: var(--warn); background: var(--warn-bg); padding: var(--sp-0) var(--sp-2); border-radius: var(--r-tag); }
+.field { display: grid; gap: var(--sp-1); font-size: var(--fs-2); font-weight: var(--fw-medium); }
+.field input, .field select { min-height: var(--tap); min-width: var(--sp-0); padding: var(--sp-2) var(--sp-3); border: var(--bw-1) solid var(--field-edge); border-radius: var(--r-field); background: var(--field-bg); font-weight: var(--fw-regular); }
+.field [aria-invalid="true"] { border-color: var(--danger); border-width: var(--bw-2); }
+.form { display: grid; gap: var(--sp-3); }
+.form-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.skel { height: var(--tap); border-radius: var(--r-2); background: var(--line); opacity: var(--o-busy); }
+
+/* ===== A: 물건 통장 ===== */
+.a-scr { background-color: var(--bg); background-image: var(--pattern); }
+.a-head { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--sp-3); padding: var(--sp-7) var(--sp-5) var(--sp-4); }
+.a-owner { font-size: var(--fs-2); color: var(--muted); }
+.a-title { font-family: var(--font-display); font-size: var(--fs-7); line-height: var(--lh-tight); letter-spacing: var(--track-display); font-weight: var(--fw-bold); }
+.a-body { flex: var(--grow); display: grid; align-content: start; gap: var(--sp-4); padding: var(--sp-0) var(--sp-4) var(--sp-5); }
+.a-sheet { display: grid; gap: var(--sp-3); padding: var(--sp-4); background: var(--paper); border-radius: var(--r-card); box-shadow: var(--shadow-card); }
+.a-sheet-title { font-family: var(--font-display); font-size: var(--fs-4); line-height: var(--lh-tight); }
+.a-sheet-sub { font-size: var(--fs-2); color: var(--muted); }
+.a-acct { display: grid; grid-template-columns: var(--a-acct-cols); gap: var(--sp-2) var(--sp-3); padding-top: var(--sp-3); border-top: var(--bw-1) dashed var(--line); }
+.a-acct-main { display: grid; gap: var(--sp-1); align-content: start; }
+.a-acct-name { font-family: var(--font-display); font-size: var(--fs-5); line-height: var(--lh-tight); }
+.a-acct-path, .a-acct-memo { font-size: var(--fs-2); color: var(--muted); }
+.a-bal { display: grid; justify-items: end; align-content: start; }
+.a-bal-label { font-size: var(--fs-1); color: var(--muted); }
+.a-bal-num { font-family: var(--font-display); font-size: var(--fs-7); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
+.a-acts { grid-column: var(--span-all); display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.a-acct .note { grid-column: var(--span-all); }
+.a-page { background: var(--paper); border-radius: var(--r-card); box-shadow: var(--shadow-card); overflow: hidden; }
+.a-page-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-bottom: var(--bw-2) solid var(--ink); }
+.a-page-head h2 { font-family: var(--font-display); font-size: var(--fs-4); }
+.a-page-head p { font-size: var(--fs-1); color: var(--muted); }
+.a-table { width: var(--full); border-collapse: collapse; font-size: var(--fs-2); font-variant-numeric: tabular-nums; }
+.a-table th { font-weight: var(--fw-medium); font-size: var(--fs-1); color: var(--muted); text-align: left; padding: var(--sp-1) var(--sp-2); border-bottom: var(--bw-1) solid var(--line); }
+.a-table td { padding: var(--sp-2); border-bottom: var(--bw-1) solid var(--rule); vertical-align: top; }
+.a-table .a-c-time { width: var(--a-col-time); color: var(--muted); }
+.a-table .a-c-num { width: var(--a-col-num); text-align: right; white-space: nowrap; }
+.a-memo-path { display: block; font-size: var(--fs-1); color: var(--muted); }
+.a-out { color: var(--out); font-weight: var(--fw-bold); }
+.a-in { color: var(--in); font-weight: var(--fw-bold); }
+.a-stamp { display: inline-block; margin-top: var(--sp-1); padding: var(--sp-0) var(--sp-2); border: var(--bw-2) solid var(--out); border-radius: var(--r-2); color: var(--out); font-weight: var(--fw-bold); font-size: var(--fs-1); transform: rotate(var(--stamp-rot)); animation: a-press var(--dur) var(--ease); }
+@keyframes a-press {
+  from { transform: rotate(var(--stamp-rot)) scale(var(--stamp-from)); opacity: var(--o-0); }
+  to { transform: rotate(var(--stamp-rot)) scale(var(--scale-1)); opacity: var(--o-1); }
+}
+.a-empty { padding: var(--sp-5) var(--sp-4); color: var(--muted); font-size: var(--fs-2); }
+.a-cmd { position: sticky; bottom: var(--sp-0); display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-5); background: var(--ink); color: var(--paper); }
+.a-cmd-label { font-size: var(--fs-1); color: var(--cmd-muted); }
+.a-cmd-row { display: grid; grid-template-columns: var(--a-cmd-cols); gap: var(--sp-2); }
+.a-cmd input { min-height: var(--tap); min-width: var(--sp-0); padding: var(--sp-2) var(--sp-1); background: transparent; border: none; border-bottom: var(--bw-2) solid var(--paper); color: var(--paper); font-family: var(--font-display); font-size: var(--fs-5); }
+.a-cmd input::placeholder { color: var(--cmd-muted); }
+.a-cmd input[aria-invalid="true"] { border-bottom-color: var(--cmd-err); }
+.a-cmd-go { min-height: var(--tap); padding: var(--sp-2) var(--sp-4); background: var(--paper); color: var(--ink); border: none; border-radius: var(--r-btn); font-weight: var(--fw-bold); }
+.a-cmd-err { color: var(--cmd-err); font-size: var(--fs-2); }
+.a-verbs { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.a-verb { min-height: var(--tap-s); padding: var(--sp-1) var(--sp-3); background: transparent; color: var(--paper); border: var(--bw-1) solid var(--cmd-muted); border-radius: var(--r-pill); font-size: var(--fs-2); }
+.a-picker { display: grid; gap: var(--sp-1); }
+.a-picker button { text-align: left; min-height: var(--tap-s); padding: var(--sp-1) var(--sp-3); background: transparent; color: var(--paper); border: var(--bw-1) dashed var(--cmd-muted); border-radius: var(--r-btn); font-size: var(--fs-2); }
+
+/* ===== B: 길 안내 표지 ===== */
+.b-scr { background: var(--bg); }
+.b-top { display: grid; gap: var(--sp-3); padding: var(--sp-6) var(--sp-4) var(--sp-3); background: var(--plate); color: var(--plate-ink); }
+.b-top-row { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); min-height: var(--tap-s); }
+.b-back { min-height: var(--tap-s); padding: var(--sp-1) var(--sp-3); background: transparent; border: var(--bw-2) solid var(--plate-ink); color: var(--plate-ink); border-radius: var(--r-plate-inner); font-weight: var(--fw-bold); }
+.b-home { font-weight: var(--fw-bold); font-size: var(--fs-2); }
+.b-steps { display: grid; grid-template-columns: var(--b-steps-cols); gap: var(--sp-1); }
+.b-steps li { padding: var(--sp-1) var(--sp-0); border-top: var(--bw-3) solid var(--plate-dim); font-size: var(--fs-1); font-weight: var(--fw-bold); color: var(--plate-dim); }
+.b-steps li.is-done { border-top-color: var(--plate-ink); color: var(--plate-ink); }
+.b-steps li[aria-current="step"] { border-top-color: var(--current); color: var(--plate-ink); }
+.b-main { flex: var(--grow); display: grid; align-content: start; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-6); }
+.b-q { font-family: var(--font-display); font-size: var(--fs-6); line-height: var(--lh-tight); font-weight: var(--fw-black); letter-spacing: var(--track-display); }
+.b-sub { color: var(--muted); font-size: var(--fs-2); }
+.b-search { display: grid; grid-template-columns: var(--b-search-cols); gap: var(--sp-2); padding: var(--sp-2); background: var(--plate); border-radius: var(--r-plate); box-shadow: var(--plate-shadow); }
+.b-search input { min-width: var(--sp-0); min-height: var(--tap); padding: var(--sp-2) var(--sp-3); background: transparent; border: none; color: var(--plate-ink); font-family: var(--font-display); font-size: var(--fs-5); font-weight: var(--fw-bold); }
+.b-search input::placeholder { color: var(--plate-dim); }
+.b-go { min-height: var(--tap); padding: var(--sp-2) var(--sp-4); background: var(--current); color: var(--current-ink); border: none; border-radius: var(--r-plate-inner); font-weight: var(--fw-black); }
+.b-dests { display: grid; gap: var(--sp-3); }
+.b-dest { width: var(--full); min-height: var(--b-dest-h); display: grid; grid-template-columns: var(--b-dest-cols); align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) var(--sp-4); text-align: left; background: var(--plate); color: var(--plate-ink); border: none; border-radius: var(--r-plate); box-shadow: var(--plate-shadow); }
+.b-dest-name { font-family: var(--font-display); font-size: var(--fs-5); font-weight: var(--fw-black); line-height: var(--lh-tight); }
+.b-dest-where { grid-column: var(--col-1); font-size: var(--fs-2); color: var(--plate-soft); }
+.b-dest-room { grid-row: var(--row-span-2); grid-column: var(--col-2); padding: var(--sp-1) var(--sp-3); background: var(--plate-ink); color: var(--plate); border-radius: var(--r-plate-inner); font-weight: var(--fw-black); }
+.b-arrow { width: var(--b-arrow); height: var(--b-arrow); background: currentColor; clip-path: var(--arrow-up); }
+.b-route-for { font-size: var(--fs-2); color: var(--muted); font-weight: var(--fw-bold); }
+.b-post { position: relative; display: grid; gap: var(--sp-3); padding-left: var(--b-pole-gap); }
+.b-post::before { content: ""; position: absolute; left: var(--b-pole-x); top: var(--sp-2); bottom: var(--sp-2); width: var(--b-pole-w); background: var(--pole); border-radius: var(--r-pill); }
+.b-sign { display: grid; grid-template-columns: var(--b-sign-cols); align-items: center; gap: var(--sp-1) var(--sp-3); padding: var(--sp-3) var(--sp-4); background: var(--plate); color: var(--plate-ink); border-radius: var(--r-plate); box-shadow: var(--plate-shadow); transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease); }
+.b-sign.is-passed { opacity: var(--o-passed); }
+.b-sign[aria-current="step"] { background: var(--current); color: var(--current-ink); box-shadow: var(--current-shadow); }
+.b-sign .b-arrow { grid-row: var(--row-span-2); }
+.b-sign-kind { font-size: var(--fs-1); font-weight: var(--fw-bold); }
+.b-sign-name { font-family: var(--font-display); font-size: var(--fs-5); font-weight: var(--fw-black); line-height: var(--lh-tight); }
+.b-acts { display: grid; gap: var(--sp-2); }
+.b-acts .btn { width: var(--full); }
+.b-big { display: grid; gap: var(--sp-1); padding: var(--sp-5) var(--sp-4); background: var(--plate); color: var(--plate-ink); border-radius: var(--r-plate); box-shadow: var(--plate-shadow); }
+.b-big h1 { font-family: var(--font-display); font-size: var(--fs-7); font-weight: var(--fw-black); line-height: var(--lh-tight); letter-spacing: var(--track-display); }
+.b-big p { color: var(--plate-soft); }
+.b-big-kind { font-size: var(--fs-2); font-weight: var(--fw-bold); }
+.b-item { display: grid; gap: var(--sp-3); padding: var(--sp-4); background: var(--paper); border-radius: var(--r-plate); }
+.b-item-name { font-family: var(--font-display); font-size: var(--fs-6); font-weight: var(--fw-black); line-height: var(--lh-tight); }
+.b-stepper { display: grid; grid-template-columns: var(--b-stepper-cols); align-items: center; gap: var(--sp-2); }
+.b-stepper button { min-height: var(--tap); background: var(--paper); border: var(--bw-2) solid var(--ink); border-radius: var(--r-plate-inner); font-size: var(--fs-5); font-weight: var(--fw-black); }
+.b-stepper output { text-align: center; font-family: var(--font-display); font-size: var(--fs-6); font-weight: var(--fw-black); }
+.b-stepper-label { font-size: var(--fs-2); color: var(--muted); }
+.b-scan { display: grid; gap: var(--sp-3); padding: var(--sp-4); background: var(--paper); border: var(--bw-2) dashed var(--line); border-radius: var(--r-plate); }
+.b-viewfinder { height: var(--b-viewfinder-h); border-radius: var(--r-plate-inner); background: var(--viewfinder-bg); box-shadow: var(--viewfinder-shadow); }
+.b-labels { display: grid; gap: var(--sp-2); }
+.b-label-btn { min-height: var(--tap); padding: var(--sp-2) var(--sp-3); text-align: left; background: var(--field-bg); border: var(--bw-1) solid var(--line); border-radius: var(--r-plate-inner); font-size: var(--fs-2); }
+.b-code { display: grid; grid-template-columns: var(--b-search-cols); gap: var(--sp-2); }
+.b-radios { display: grid; gap: var(--sp-2); }
+.b-radio { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); padding: var(--sp-2) var(--sp-3); background: var(--field-bg); border: var(--bw-1) solid var(--line); border-radius: var(--r-plate-inner); font-size: var(--fs-2); font-weight: var(--fw-regular); }
+.b-radio:has(input:checked) { border-color: var(--plate); box-shadow: var(--radio-picked-shadow); }
+.b-radios[aria-invalid="true"] .b-radio { border-color: var(--danger); }
+.b-done { display: grid; gap: var(--sp-3); padding: var(--sp-6) var(--sp-4); background: var(--plate); color: var(--plate-ink); border-radius: var(--r-plate); box-shadow: var(--plate-shadow); }
+.b-done h1 { font-family: var(--font-display); font-size: var(--fs-7); font-weight: var(--fw-black); line-height: var(--lh-tight); }
+.b-done p { font-size: var(--fs-4); }
+[data-concept="b"] .note { border-left: none; border: var(--bw-2) solid var(--note-edge, var(--muted)); }
+
+/* ===== C: 꺼낼 목록 ===== */
+.c-scr { background: var(--bg); }
+.c-bar { position: sticky; top: var(--sp-0); z-index: var(--z-bar); display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); padding: var(--sp-6) var(--sp-4) var(--sp-3); background: var(--ink); color: var(--paper); border-radius: var(--r-0) var(--r-0) var(--r-4) var(--r-4); }
+.c-bar-count { display: grid; font-size: var(--fs-2); }
+.c-bar-count strong { font-size: var(--fs-6); font-weight: var(--fw-black); line-height: var(--lh-tight); }
+.c-bar-btn { min-height: var(--tap); padding: var(--sp-2) var(--sp-4); background: var(--mark); color: var(--mark-ink); border: none; border-radius: var(--r-pill); font-weight: var(--fw-bold); }
+.c-main { flex: var(--grow); display: grid; align-content: start; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-6); }
+.c-title { font-size: var(--fs-6); font-weight: var(--fw-black); line-height: var(--lh-tight); letter-spacing: var(--track-display); }
+.c-lede { color: var(--muted); font-size: var(--fs-2); max-width: var(--measure); }
+.c-filter { display: grid; grid-template-columns: var(--c-filter-cols); gap: var(--sp-2); }
+.c-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.c-group { display: grid; gap: var(--sp-2); }
+.c-group h2 { font-size: var(--fs-2); font-weight: var(--fw-bold); color: var(--muted); }
+.c-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.c-chip { display: inline-grid; gap: var(--sp-0); min-height: var(--tap); padding: var(--sp-2) var(--sp-4); text-align: left; background: var(--paper); color: var(--ink); border: var(--bw-1) solid var(--line); border-radius: var(--r-chip); }
+.c-chip[aria-pressed="true"] { background: var(--mark); border-color: var(--ink); box-shadow: var(--chip-picked-shadow); }
+.c-chip-name { font-weight: var(--fw-bold); }
+.c-chip-where { font-size: var(--fs-1); color: var(--muted); }
+.c-paper { display: grid; gap: var(--sp-4); padding: var(--sp-5) var(--sp-4) var(--sp-4); background-color: var(--paper); background-image: var(--perf); background-size: var(--perf-size); background-repeat: repeat-x; border-radius: var(--r-3); box-shadow: var(--shadow-card); }
+.c-room h2 { font-size: var(--fs-1); font-weight: var(--fw-bold); color: var(--muted); padding-bottom: var(--sp-1); border-bottom: var(--bw-2) solid var(--ink); }
+.c-line { display: grid; grid-template-columns: var(--c-line-cols); gap: var(--sp-1) var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-0); border-bottom: var(--bw-1) dashed var(--line); }
+.c-check { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--tap); cursor: pointer; }
+.c-check input { width: var(--c-box); height: var(--c-box); accent-color: var(--accent); }
+.c-line-name { font-size: var(--fs-4); font-weight: var(--fw-bold); background-image: var(--mark-stroke); background-repeat: no-repeat; background-position: var(--mark-pos); background-size: var(--mark-off); transition: background-size var(--dur-slow) var(--ease); }
+.c-line.is-checked .c-line-name { background-size: var(--mark-on); }
+.c-line-where { grid-column: var(--span-all); font-size: var(--fs-1); color: var(--muted); }
+.c-line-tools { grid-column: var(--span-all); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.c-step { display: inline-grid; grid-template-columns: var(--c-step-cols); align-items: center; gap: var(--sp-2); font-size: var(--fs-2); }
+.c-step button { min-height: var(--tap-s); background: var(--paper); border: var(--bw-1) solid var(--ink); border-radius: var(--r-pill); font-weight: var(--fw-black); }
+.c-unpick { min-height: var(--tap-s); padding: var(--sp-1) var(--sp-3); background: transparent; border: none; color: var(--muted); text-decoration: underline; font-size: var(--fs-2); }
+.c-foot { position: sticky; bottom: var(--sp-0); display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-5); background: var(--bg); border-top: var(--bw-1) solid var(--line); }
+.c-foot .btn { width: var(--full); }
+.c-receipt { display: grid; gap: var(--sp-3); padding: var(--sp-5) var(--sp-4); background-color: var(--paper); background-image: var(--perf); background-size: var(--perf-size); background-repeat: repeat-x; border-radius: var(--r-3); box-shadow: var(--shadow-card); }
+.c-receipt li { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) var(--sp-0); border-bottom: var(--bw-1) dashed var(--line); }
+.c-receipt-name { font-weight: var(--fw-bold); background-image: var(--mark-stroke); background-repeat: no-repeat; background-position: var(--mark-pos); background-size: var(--mark-on); }
+.c-scan { display: grid; gap: var(--sp-2); padding: var(--sp-4); background: var(--paper); border-radius: var(--r-3); border: var(--bw-1) solid var(--line); }
+.c-scan button { text-align: left; min-height: var(--tap-s); padding: var(--sp-1) var(--sp-3); background: var(--bg); border: var(--bw-1) solid var(--line); border-radius: var(--r-pill); font-size: var(--fs-2); }
+[data-concept="c"] .field input, [data-concept="c"] .field select, [data-concept="c"] .c-filter input { padding-inline: var(--sp-4); }
+.c-filter input { min-height: var(--tap); min-width: var(--sp-0); padding: var(--sp-2) var(--sp-4); border: var(--bw-1) solid var(--field-edge); border-radius: var(--r-field); background: var(--field-bg); }
+</style>
+</head>
+<body>
+<div class="studio">
+  <header class="bar">
+    <p class="bar-name">정리 메이트 시안 스토리북</p>
+    <div class="seg" role="group" aria-label="시안 선택">
+      <button type="button" data-concept-btn="a">A 물건 통장</button>
+      <button type="button" data-concept-btn="b">B 길 안내 표지</button>
+      <button type="button" data-concept-btn="c">C 꺼낼 목록</button>
+    </div>
+    <div class="seg" role="group" aria-label="보기 방식">
+      <button type="button" data-mode-btn="play">체험</button>
+      <button type="button" data-mode-btn="gallery">갤러리</button>
+    </div>
+  </header>
+  <main class="stage">
+    <aside class="side">
+      <section class="side-card" id="intro" aria-live="polite"></section>
+      <section class="side-card" id="stories" hidden></section>
+      <section class="side-card" aria-labelledby="server-title">
+        <h2 id="server-title">가짜 서버</h2>
+        <p>체험과 갤러리 모두에 적용돼요. 저장은 이 페이지의 메모리에만 남아요.</p>
+        <div id="server-fields" class="story-group"></div>
+        <button type="button" class="reset" id="reset">이 시안 데이터와 진행 초기화</button>
+      </section>
+    </aside>
+    <div class="device">
+      <div class="phone" id="phone" data-concept="a">
+        <div class="viewport" id="viewport" tabindex="-1" aria-label="폰 화면"></div>
+      </div>
+      <p class="device-caption" id="caption">390 × 844</p>
+    </div>
+  </main>
+  <p class="sr-only" aria-live="polite" id="live"></p>
+</div>
+<script>
+'use strict';
+
+/* =====================================================================
+ * 1. 원본 규칙 이식 — 같은 입력에 같은 결과를 내도록 옮겼다.
+ * ===================================================================== */
+
+// 원본: src/lib/model.ts — errorMessage의 limits / messages 표
+const LIMIT_MESSAGES = {
+  max_homes: '만들 수 있는 집 수에 도달했어요.',
+  max_floors: '이 집에 추가할 수 있는 층 수에 도달했어요.',
+  max_storage_units: '이 집에 등록할 수 있는 수납 공간 수에 도달했어요.',
+  max_items: '이 집에 등록할 수 있는 물건 수에 도달했어요.',
+  photo_storage_mb: '이 집의 사진 저장 용량을 모두 사용했어요.',
+  max_members: '함께 사용할 수 있는 가족 수에 도달했어요.',
+};
+const ERROR_MESSAGES = {
+  LAYOUT_CONFLICT: '다른 기기에서 수정됐어요. 최신 지도를 다시 불러와 주세요.',
+  EMAIL_REQUIRED: '이 기능을 이용하려면 먼저 이메일을 연결해 주세요.',
+  MOVE_NONEMPTY_STORAGE_TREE: '칸이 있는 수납 공간은 다른 방으로 옮길 수 없어요.',
+  FORBIDDEN: '이 작업을 할 권한이 없어요.',
+  LOGIN_REQUIRED: '먼저 로그인해 주세요.',
+  INVALID_INVITATION: '만료되었거나 이미 사용된 초대 링크예요.',
+  NO_PROJECT_CREDITS: '사용할 수 있는 프로젝트 이용권이 없어요.',
+  PHOTO_TOO_LARGE: '사진이 너무 커요. 더 작은 사진을 선택해 주세요.',
+  INVALID_PHOTO: '사진 파일을 읽을 수 없어요. 다른 사진을 선택해 주세요.',
+  CONTACT_KEY_MISSING: '연락처 암호화 키가 설정되지 않았어요. 연락처를 비워 두면 등록할 수 있어요.',
+  ACCOUNT_DELETING: '계정이 삭제 처리 중이에요.',
+};
+
+// zod의 ZodError 대역. errorMessage가 issues[0].message를 쓰는 동작을 유지한다.
+class ValidationError extends Error {
+  constructor(issues) { super('VALIDATION'); this.name = 'ZodError'; this.issues = issues; }
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+function isIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(value + 'T00:00:00Z');
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
+// 원본: src/lib/model.ts — nameSchema, itemSchema
+// 검사 순서와 통과 조건은 원본 스키마와 같다. 이름 비움 메시지는 원본 문구 그대로이고,
+// 나머지는 원본이 zod 기본(영문) 메시지를 쓰는 자리라 같은 조건을 한국어로 옮겼다.
+function parseItemInput(input) {
+  const issues = [];
+  const add = (path, message) => issues.push({ path: [path], message });
+  const name = typeof input.name === 'string' ? input.name.trim() : null;
+  if (name === null || name.length < 1) add('name', '이름을 입력해 주세요.');
+  else if (name.length > 100) add('name', '이름은 100자까지 입력할 수 있어요.');
+  if (typeof input.storage_unit_id !== 'string' || !UUID_RE.test(input.storage_unit_id)) add('storage_unit_id', '보관할 수납 칸을 골라 주세요.');
+  const quantity = input.quantity;
+  if (typeof quantity !== 'number' || !Number.isFinite(quantity)) add('quantity', '수량은 숫자로 입력해 주세요.');
+  else if (!Number.isInteger(quantity)) add('quantity', '수량은 정수로 입력해 주세요.');
+  else if (quantity < 1) add('quantity', '수량은 1개 이상이어야 해요.');
+  else if (quantity > 999999) add('quantity', '수량은 999,999개까지 입력할 수 있어요.');
+  const category = typeof input.category === 'string' ? input.category.trim() : null;
+  if (category === null) add('category', '분류를 확인해 주세요.');
+  else if (category.length > 100) add('category', '분류는 100자까지 입력할 수 있어요.');
+  const tags = Array.isArray(input.tags) ? input.tags : null;
+  if (tags === null) add('tags', '태그를 확인해 주세요.');
+  else {
+    if (tags.length > 30) add('tags', '태그는 30개까지 붙일 수 있어요.');
+    tags.forEach((tag, index) => {
+      const value = typeof tag === 'string' ? tag.trim() : '';
+      if (value.length < 1 || value.length > 50) add('tags.' + index, '태그는 1~50자로 입력해 주세요.');
+    });
+  }
+  if (typeof input.memo !== 'string') add('memo', '메모를 확인해 주세요.');
+  else if (input.memo.length > 4000) add('memo', '메모는 4,000자까지 입력할 수 있어요.');
+  for (const key of ['purchase_date', 'expiration_date']) {
+    if (input[key] !== null && !isIsoDate(input[key])) add(key, '날짜는 YYYY-MM-DD 형식으로 입력해 주세요.');
+  }
+  if (issues.length) throw new ValidationError(issues);
+  return {
+    name, storage_unit_id: input.storage_unit_id, quantity, category,
+    tags: tags.map(tag => tag.trim()), memo: input.memo,
+    purchase_date: input.purchase_date, expiration_date: input.expiration_date,
+  };
+}
+
+// 원본: src/lib/model.ts — errorMessage
+function errorMessage(error) {
+  if (error instanceof ValidationError) return error.issues[0]?.message ?? '입력 내용을 확인해 주세요.';
+  const message = typeof error === 'object' && error && 'message' in error ? String(error.message) : '';
+  const limit = message.match(/LIMIT_EXCEEDED:([a-z_]+)/)?.[1];
+  return (limit && LIMIT_MESSAGES[limit]) || ERROR_MESSAGES[message] || '작업을 완료하지 못했어요. 입력을 확인하고 다시 시도해 주세요.';
+}
+
+// 원본: src/lib/model.ts — storagePath
+function storagePath(home, data, unit) {
+  const room = data.rooms.find(entry => entry.id === unit.room_id);
+  const floor = data.floors.find(entry => entry.id === room?.floor_id);
+  const ancestors = [];
+  let parent = data.storage.find(entry => entry.id === unit.parent_id);
+  while (parent && ancestors.length < 6) {
+    ancestors.unshift(parent.name);
+    const parentId = parent.parent_id;
+    parent = data.storage.find(entry => entry.id === parentId);
+  }
+  return [home.name, floor?.name, room?.name, ...ancestors, unit.name].filter(Boolean).join(' › ');
+}
+
+// 원본: src/lib/demo.ts — DemoAdapter.searchItems
+// + src/lib/live.ts — searchItems: 공백 검색은 빈 결과, 검색어는 100자까지만 사용
+function searchItems(home, data, query) {
+  const term = query.trim().slice(0, 100).toLowerCase();
+  if (!term) return [];
+  return data.items.filter(item => {
+    const unit = data.storage.find(entry => entry.id === item.storage_unit_id);
+    return [item.name, item.memo, item.category, ...item.tags, unit && storagePath(home, data, unit)]
+      .some(value => value && value.toLowerCase().includes(term));
+  });
+}
+
+// 원본: supabase/migrations/202612100001_foundation.sql — public.home_role 과
+// home_insert / home_update / home_delete 정책: 쓰기는 owner·editor만 허용
+const canWrite = role => role === 'owner' || role === 'editor';
+
+// 원본: supabase/migrations/202612100001_foundation.sql — plans 시드(free: max_items 100)와
+// private.enforce_plan_limit: insert 시 count(*) + 1 > 한도이면 LIMIT_EXCEEDED:<key>
+const PLAN_LIMITS = { free: { max_items: 100 } };
+function enforceItemLimit(items, homeId, max) {
+  const used = items.filter(item => item.home_id === homeId).length + 1;
+  if (max !== null && used > max) throw new Error('LIMIT_EXCEEDED:max_items');
+}
+
+// 원본: src/lib/public-access.ts — validToken
+const VALID_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
+// 원본은 private.token_hash(token) = sha256 hex (202612100003_labels_and_invitations.sql).
+// 시안은 동기 계산을 위해 FNV-1a를 64자리로 늘린 대체 해시를 쓴다. "토큰 원문은 저장하지 않는다"는 규칙은 같다.
+function stubHash(token) {
+  let out = '';
+  for (let round = 0; round < 8; round++) {
+    let hash = (0x811c9dc5 ^ round) >>> 0;
+    for (const char of token) { hash ^= char.charCodeAt(0); hash = Math.imul(hash, 0x01000193) >>> 0; }
+    out += hash.toString(16).padStart(8, '0');
+  }
+  return out;
+}
+
+// 원본: supabase/migrations/202612100003_labels_and_invitations.sql — public.allow_public_request
+// 분 단위 창마다 요청 수를 세고 45회까지 허용, 5분 지난 창은 지운다.
+function allowPublicRequest(windows, clientKey, now = Date.now()) {
+  for (const key of [...windows.keys()]) {
+    if (Number(key.split('|')[1]) < now - 5 * 60000) windows.delete(key);
+  }
+  const key = clientKey + '|' + Math.floor(now / 60000) * 60000;
+  const total = (windows.get(key) || 0) + 1;
+  windows.set(key, total);
+  return total <= 45;
+}
+
+// 원본: supabase/migrations/202612100003_labels_and_invitations.sql — public.resolve_label
+function resolveLabel(labels, data, token, actor, roleOf) {
+  if (!VALID_TOKEN.test(token)) return { state: 'missing' };
+  const label = labels.find(entry => entry.token_hash === stubHash(token));
+  if (!label) return { state: 'missing' };
+  if (label.status === 'revoked') return { state: 'revoked' };
+  if (label.status === 'unassigned') return { state: actor === null ? 'login' : 'unassigned' };
+  if (roleOf(label.home_id) !== null) return { state: 'private', storage: label.storage_unit_id, home: label.home_id };
+  if (!label.is_public) return { state: 'login' };
+  const unit = data.storage.find(entry => entry.id === label.storage_unit_id);
+  const subtree = [unit.id];
+  for (let index = 0; index < subtree.length; index++) {
+    for (const entry of data.storage) if (entry.parent_id === subtree[index]) subtree.push(entry.id);
+  }
+  const photo = data.photos.find(entry => entry.id === unit.photo_id && label.home_id);
+  return {
+    state: 'public', name: unit.name,
+    items: label.public_scope.items === true
+      ? data.items.filter(item => subtree.includes(item.storage_unit_id))
+        .map(item => ({ name: item.name, quantity: item.quantity }))
+        .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0))
+      : null,
+    photo: label.public_scope.photo === true ? (photo?.object_path ?? null) : null,
+  };
+}
+
+// 원본: src/app/q/[token]/page.tsx — 상태별 제목과 요청 제한 문구
+const LABEL_TITLES = {
+  missing: 'QR 라벨을 찾을 수 없어요',
+  revoked: '사용 중지된 라벨이에요',
+  login: '로그인해서 수납 공간을 열어 주세요',
+  unassigned: '연결할 수납 공간을 선택하세요',
+  rate: '잠시 후 다시 시도해 주세요',
+};
+
+// 원본: src/lib/model.ts — dateLabel
+const dateLabel = date => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium' }).format(new Date(date));
+
+// 시안 제안 규칙(원본 로직 없음): expiration_date가 오늘(서울 기준)보다 이르면 만료로 표시한다.
+const todaySeoul = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date());
+const isExpired = item => Boolean(item.expiration_date) && item.expiration_date < todaySeoul();
+
+/* =====================================================================
+ * 2. 샘플 데이터 — src/lib/model.ts 타입과 같은 필드, src/lib/demo.ts seed()와 같은 id 규칙
+ * ===================================================================== */
+const seedId = value => '00000000-0000-4000-8000-' + String(value).padStart(12, '0');
+const DEMO_DATE = '2026-12-10T01:00:00Z';
+const token = word => (word + 'Q7mZ2xK9vR4tN8pL5wB3cD6fH1jG0sY_aE').slice(0, 43);
+const TOKENS = {
+  bedroom: token('bedroom-drawer-'),
+  entrance: token('entrance-shoes-'),
+  old: token('living-old-'),
+  blank: token('blank-new-'),
+  unknown: token('someone-else-'),
+};
+const SAMPLE_LABELS = [
+  { token: TOKENS.bedroom, label: '침실 서랍장 라벨' },
+  { token: TOKENS.entrance, label: '현관 신발장 라벨 (공개)' },
+  { token: TOKENS.old, label: '예전 거실 수납장 라벨' },
+  { token: TOKENS.blank, label: '아직 연결 안 한 새 라벨' },
+  { token: TOKENS.unknown, label: '다른 집의 QR' },
+];
+const ID = {
+  home: seedId(1), passport: seedId(73), medicine: seedId(71), charger: seedId(76), battery: seedId(78),
+  coat: seedId(75), drawer: seedId(52), entrance: seedId(53), slot2: seedId(61),
+};
+
+function seedState() {
+  const home = { id: ID.home, name: '우리 가족의 집', role: 'owner', home_type: 'apartment', owner_id: seedId(2) };
+  const viewport = () => ({ x: 0, y: 0, zoom: 1 });
+  const floors = [
+    { id: seedId(11), home_id: home.id, name: '1층', floor_number: 1, sort_order: 1, version: 0, viewport: viewport() },
+    { id: seedId(12), home_id: home.id, name: '2층', floor_number: 2, sort_order: 2, version: 0, viewport: viewport() },
+  ];
+  // 원본: src/lib/model.ts roomTemplates (지도 데이터의 색값은 화면 스타일로 쓰지 않는다)
+  const templates = [
+    ['거실', '#DCE7D9', { x: 30, y: 30, w: 270, h: 220, rotation: 0 }],
+    ['주방', '#EDE5D6', { x: 310, y: 30, w: 190, h: 120, rotation: 0 }],
+    ['침실', '#E8E3D8', { x: 310, y: 160, w: 190, h: 170, rotation: 0 }],
+    ['현관', '#EAE9DF', { x: 30, y: 260, w: 270, h: 70, rotation: 0 }],
+  ];
+  const rooms = templates.map(([name, color, geometry], index) => ({
+    id: seedId(20 + index), home_id: home.id, floor_id: floors[0].id, name, room_type: 'room', geometry, color,
+  }));
+  ['드레스룸', '서재', '창고'].forEach((name, index) => rooms.push({
+    id: seedId(30 + index), home_id: home.id, floor_id: floors[1].id, name, room_type: 'room',
+    color: ['#E9E4DA', '#DCE7D9', '#E8E3D8'][index], geometry: { x: 32 + index * 158, y: 50, w: 148, h: 235, rotation: 0 },
+  }));
+  floors.forEach((floor, index) => rooms.push({
+    id: seedId(40 + index), home_id: home.id, floor_id: floor.id, name: '미배치', room_type: 'unplaced',
+    color: '#E9E4DA', geometry: { x: 0, y: 0, w: 1, h: 1, rotation: 0 },
+  }));
+  const unit = (n, room, name, type, extra = {}) => ({
+    id: seedId(n), home_id: home.id, room_id: seedId(room), parent_id: null, name, storage_type: type,
+    geometry: null, region: null, photo_id: null, memo: '', sort_order: 0, updated_at: DEMO_DATE, ...extra,
+  });
+  const storage = [
+    unit(50, 20, '거실 수납장', 'cabinet', { geometry: { x: 52, y: 163, w: 113, h: 43, rotation: 0 } }),
+    unit(51, 21, '주방 팬트리', 'pantry', { geometry: { x: 329, y: 78, w: 136, h: 40, rotation: 0 } }),
+    unit(52, 22, '침실 서랍장', 'drawer', { geometry: { x: 329, y: 230, w: 124, h: 42, rotation: 0 } }),
+    unit(53, 23, '현관 신발장', 'cabinet', { geometry: { x: 51, y: 275, w: 120, h: 40, rotation: 0 } }),
+    unit(54, 30, '옷장', 'cabinet', { geometry: { x: 45, y: 155, w: 112, h: 45, rotation: 0 } }),
+    unit(55, 31, '서재 선반', 'cabinet', { geometry: { x: 209, y: 155, w: 110, h: 45, rotation: 0 } }),
+    unit(60, 22, '1번 칸', 'region', { parent_id: seedId(52), region: { x: 0.05, y: 0.05, w: 0.9, h: 0.28 }, sort_order: 1 }),
+    unit(61, 22, '2번 칸', 'region', { parent_id: seedId(52), region: { x: 0.05, y: 0.36, w: 0.9, h: 0.28 }, sort_order: 2 }),
+    unit(62, 22, '3번 칸', 'region', { parent_id: seedId(52), region: { x: 0.05, y: 0.67, w: 0.9, h: 0.28 }, sort_order: 3 }),
+    unit(63, 20, '1번 칸', 'region', { parent_id: seedId(50), region: { x: 0.04, y: 0.1, w: 0.44, h: 0.8 }, sort_order: 1 }),
+    unit(64, 20, '2번 칸', 'region', { parent_id: seedId(50), region: { x: 0.52, y: 0.1, w: 0.44, h: 0.8 }, sort_order: 2 }),
+  ];
+  const item = (n, place, name, category, extra = {}) => ({
+    id: seedId(n), home_id: home.id, storage_unit_id: seedId(place), name, quantity: 1, category,
+    tags: [], memo: '', photo_id: null, purchase_date: null, expiration_date: null, ...extra,
+  });
+  const items = [
+    item(70, 63, '보드게임', '가족과 함께', { quantity: 3, tags: ['주말'] }),
+    item(71, 64, '상비약', '생활', { tags: ['약', '응급'], memo: '해열제와 밴드', purchase_date: '2025-11-28', expiration_date: '2026-11-30' }),
+    item(72, 51, '파스타', '식료품', { quantity: 4, expiration_date: '2027-05-01' }),
+    item(73, 61, '여권', '문서', { quantity: 2, tags: ['여행'], memo: '파란 파우치 안' }),
+    item(74, 53, '손전등', '생활', { tags: ['정전'] }),
+    item(75, 54, '겨울 코트', '의류'),
+    item(76, 55, '충전기', '전자기기', { quantity: 2, tags: ['여행', 'USB-C'] }),
+    item(77, 55, '책갈피', '문구', { quantity: 5 }),
+    item(78, 60, '보조배터리', '전자기기', { tags: ['여행'], memo: '회색 주머니' }),
+    item(79, 53, '건전지', '생활', { quantity: 8, tags: ['AA'] }),
+  ];
+  // qr_labels 행 (202612100001_foundation.sql)
+  const label = (n, raw, extra) => ({
+    id: seedId(n), token_hash: stubHash(raw), home_id: home.id, storage_unit_id: null, batch_id: null,
+    status: 'linked', is_public: false, public_scope: { items: false, photo: false }, label_name: '',
+    revoked_at: null, created_at: DEMO_DATE, ...extra,
+  });
+  const labels = [
+    label(90, TOKENS.bedroom, { storage_unit_id: ID.drawer, label_name: '침실 서랍장' }),
+    label(91, TOKENS.entrance, { storage_unit_id: ID.entrance, label_name: '현관 신발장', is_public: true, public_scope: { items: true, photo: false } }),
+    label(92, TOKENS.old, { status: 'revoked', revoked_at: DEMO_DATE, label_name: '거실 수납장' }),
+    label(93, TOKENS.blank, { home_id: null, status: 'unassigned' }),
+  ];
+  return { home, data: { floors, rooms, storage, items, photos: [] }, labels };
+}
+
+/* =====================================================================
+ * 3. 메모리 안의 가짜 서버 — 지연·실패·권한·한도·요청 제한을 토글로 재현
+ * ===================================================================== */
+const config = { latency: 'normal', failure: 'none', role: 'owner', limit: 'basic', rate: 'ok' };
+const LATENCY_MS = { none: 0, normal: 600, slow: 2400 };
+const SERVER_FIELDS = [
+  { key: 'latency', label: '응답 지연', options: [['none', '없음'], ['normal', '0.6초'], ['slow', '2.4초']] },
+  { key: 'failure', label: '요청 실패', options: [['none', '없음'], ['once', '다음 1회'], ['always', '항상']] },
+  { key: 'role', label: '내 역할', options: [['owner', '소유자'], ['editor', '편집자'], ['viewer', '보기 전용'], ['anonymous', '로그인 안 함']] },
+  { key: 'limit', label: '물건 한도', options: [['basic', '기본 플랜 100개'], ['full', '지금 가득 참']] },
+  { key: 'rate', label: 'QR 요청 제한', options: [['ok', '정상'], ['exhausted', '분당 45회 소진']] },
+];
+const newId = () => (globalThis.crypto?.randomUUID ? crypto.randomUUID() : seedId(Math.floor(Math.random() * 1e12)));
+const newKey = newId;
+
+function createServer() {
+  const st = seedState();
+  const processed = new Map(); // 중복 제출 방지: 같은 요청 키는 한 번만 반영 (project_credits unique(user_id, idempotency_key) 패턴)
+  const windows = new Map();
+  const roleOf = () => (config.role === 'anonymous' ? null : config.role);
+  const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  async function gate(needsLogin = true) {
+    await sleep(LATENCY_MS[config.latency]);
+    if (config.failure === 'always') throw new Error('NETWORK_FAILED');
+    if (config.failure === 'once') { config.failure = 'none'; renderServerFields(); throw new Error('NETWORK_FAILED'); }
+    if (needsLogin && roleOf() === null) throw new Error('LOGIN_REQUIRED');
+  }
+  function once(key, run) {
+    if (key && processed.has(key)) return processed.get(key);
+    const result = run();
+    if (key) processed.set(key, result);
+    return result;
+  }
+  const maxItems = () => (config.limit === 'full' ? st.data.items.length : PLAN_LIMITS.free.max_items);
+  const item = id => st.data.items.find(entry => entry.id === id) || null;
+  const unit = id => st.data.storage.find(entry => entry.id === id) || null;
+  const commit = items => st.data.items.splice(0, st.data.items.length, ...items);
+
+  // 원본: src/lib/demo.ts — DemoAdapter.saveItems (+ RLS 쓰기 권한, + enforce_plan_limit)
+  // 원본은 메모리 상태를 바로 바꾸지만, 시안은 실패 시 반쯤 반영되지 않도록 복사본에서 처리한 뒤 한 번에 반영한다.
+  function saveItemsRule(inputs, existingId) {
+    if (!canWrite(roleOf())) throw new Error('FORBIDDEN');
+    let items = st.data.items.slice();
+    const ids = [];
+    for (const input of inputs) {
+      const values = parseItemInput(input);
+      const target = st.data.storage.find(entry => entry.id === values.storage_unit_id);
+      if (!target) throw new Error('FORBIDDEN');
+      const original = items.find(entry => entry.id === existingId);
+      if (existingId && !original) throw new Error('FORBIDDEN');
+      if (!existingId) enforceItemLimit(items, target.home_id, maxItems());
+      items = items.filter(entry => entry.id !== existingId);
+      const id = existingId ?? newId();
+      items.push({ ...values, id, home_id: target.home_id, photo_id: original?.photo_id ?? null });
+      ids.push(id);
+    }
+    commit(items);
+    return ids;
+  }
+  // 원본: src/lib/demo.ts — DemoAdapter.removeItem (+ RLS home_delete: owner·editor만)
+  function removeItemRule(itemId) {
+    if (!canWrite(roleOf())) throw new Error('FORBIDDEN');
+    commit(st.data.items.filter(entry => entry.id !== itemId));
+  }
+  // 시안 전용: 원본에는 여러 물건의 수량을 한 번에 고치는 API가 없다.
+  // 각 줄을 saveItems / removeItem 규칙으로 검사하고, 모두 통과할 때만 한 번에 반영한다.
+  function saveBatchRule(changes) {
+    if (!canWrite(roleOf())) throw new Error('FORBIDDEN');
+    let items = st.data.items.slice();
+    for (const change of changes) {
+      const original = items.find(entry => entry.id === change.id);
+      if (!original) throw new Error('FORBIDDEN');
+      if (!Number.isInteger(change.take) || change.take < 1 || change.take > original.quantity) {
+        throw new ValidationError([{ path: ['quantity'], message: `${original.name}: 꺼낼 개수는 1~${original.quantity}개 사이여야 해요.` }]);
+      }
+      const left = original.quantity - change.take;
+      if (left === 0) { items = items.filter(entry => entry.id !== change.id); continue; }
+      const values = parseItemInput(toInput(original, { quantity: left }));
+      items = items.map(entry => (entry.id === change.id ? { ...entry, ...values } : entry));
+    }
+    commit(items);
+    return changes.map(change => change.id);
+  }
+
+  return {
+    home: st.home, data: st.data, labels: st.labels, item, unit,
+    path(target) { const place = unit(target.storage_unit_id); return place ? storagePath(st.home, st.data, place) : ''; },
+    async listItems() { await gate(); return st.data.items.map(entry => entry.id); },
+    async search(query) { await gate(); return searchItems(st.home, st.data, query).map(entry => entry.id); },
+    async saveItems(inputs, existingId, key) { await gate(); return once(key, () => saveItemsRule(inputs, existingId)); },
+    async removeItem(itemId, key) { await gate(); return once(key, () => removeItemRule(itemId)); },
+    async saveBatch(changes, key) { await gate(); return once(key, () => saveBatchRule(changes)); },
+    // 원본 흐름: src/app/q/[token]/page.tsx — 형식이 맞는 토큰만 요청 제한을 거친 뒤 resolve_label
+    async resolveLabel(raw) {
+      await gate(false);
+      if (!VALID_TOKEN.test(raw)) return { state: 'missing' };
+      const clientKey = 'local';
+      if (config.rate === 'exhausted') windows.set(clientKey + '|' + Math.floor(Date.now() / 60000) * 60000, 45);
+      if (!allowPublicRequest(windows, clientKey)) return { state: 'rate' };
+      return resolveLabel(st.labels, st.data, raw, roleOf() === null ? null : seedId(2), () => roleOf());
+    },
+  };
+}
+
+function toInput(item, patch = {}) {
+  return {
+    name: item.name, storage_unit_id: item.storage_unit_id, quantity: item.quantity, category: item.category,
+    tags: item.tags, memo: item.memo, purchase_date: item.purchase_date, expiration_date: item.expiration_date, ...patch,
+  };
+}
+
+/* =====================================================================
+ * 4. 공통 동작 — 시안마다 화면은 다르지만 같은 규칙과 서버 호출을 쓴다
+ * ===================================================================== */
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const btn = (label, act, arg = '', cls = 'btn', attrs = '') =>
+  `<button type="button" class="${cls}" data-act="${act}" data-arg="${esc(arg)}" ${attrs}>${esc(label)}</button>`;
+const busyAttr = s => (s.busy ? 'aria-disabled="true"' : '');
+const timeLabel = at => new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at);
+const ROLE_LABEL = { owner: '소유자', editor: '편집자', viewer: '보기 전용', anonymous: '로그인 안 함' };
+const roleTag = s => { const role = s.viewAs || config.role; return `<p class="role-tag">${ROLE_LABEL[role]}</p>`; };
+const expiredFlag = item => (isExpired(item) ? `<p class="flag">유통기한 ${esc(dateLabel(item.expiration_date))} 지남</p>` : '');
+
+function chainOf(db, item) {
+  const place = db.unit(item.storage_unit_id);
+  if (!place) return [];
+  const room = db.data.rooms.find(entry => entry.id === place.room_id);
+  const floor = db.data.floors.find(entry => entry.id === room?.floor_id);
+  const units = [];
+  for (let current = place, guard = 0; current && guard < 7; guard++) {
+    units.unshift(current);
+    current = current.parent_id ? db.unit(current.parent_id) : null;
+  }
+  return [
+    floor && { kind: '층', name: floor.name, id: floor.id },
+    room && { kind: '방', name: room.name, id: room.id },
+    ...units.map(entry => ({ kind: entry.parent_id ? '칸' : '수납', name: entry.name, id: entry.id })),
+  ].filter(Boolean);
+}
+function itemsInSubtree(db, storageId) {
+  const ids = [storageId];
+  for (let index = 0; index < ids.length; index++) {
+    for (const entry of db.data.storage) if (entry.parent_id === ids[index]) ids.push(entry.id);
+  }
+  return db.data.items.filter(item => ids.includes(item.storage_unit_id)).map(item => item.id);
+}
+const storageOptions = db => db.data.storage
+  .map(entry => ({ id: entry.id, path: storagePath(db.home, db.data, entry).split(' › ').slice(1).join(' › ') }))
+  .sort((left, right) => left.path.localeCompare(right.path, 'ko'));
+
+function classify(error) {
+  if (error instanceof ValidationError) return 'invalid';
+  const message = String(error?.message || '');
+  if (message === 'FORBIDDEN') return 'forbidden';
+  if (message.startsWith('LIMIT_EXCEEDED')) return 'limit';
+  if (message === 'LOGIN_REQUIRED') return 'login';
+  return 'error';
+}
+
+const NOTICE_TITLE = { invalid: '입력을 확인해 주세요', forbidden: '보기 전용 권한이에요', limit: '물건 한도에 도달했어요', login: '로그인이 필요해요', error: '저장하지 못했어요' };
+const NOTICE_HELP = {
+  forbidden: '기록은 소유자나 편집자만 남길 수 있어요. 집 소유자에게 편집 권한을 요청하세요.',
+  limit: '기본 플랜은 집마다 물건 100개까지 기록해요. 다 쓴 물건 기록을 지우면 다시 기록할 수 있어요.',
+  login: '로그인하면 이 집의 기록이 열려요.',
+  error: '입력한 내용은 그대로 남아 있어요.',
+};
+function noticeHtml(n, retryAct) {
+  if (!n || n.kind === 'risk' || n.source === 'cmd') return '';
+  const tone = n.kind === 'invalid' ? 'warn' : 'danger';
+  return `<div class="note note--${tone}" role="alert" tabindex="-1" data-key="notice">
+    <p class="note-title">${NOTICE_TITLE[n.kind]}</p><p>${esc(n.msg)}</p>
+    ${NOTICE_HELP[n.kind] ? `<p class="note-help">${NOTICE_HELP[n.kind]}</p>` : ''}
+    ${n.kind === 'error' && retryAct ? `<div class="note-acts">${btn('다시 시도', retryAct, '', 'btn btn--ghost')}</div>` : ''}
+  </div>`;
+}
+
+const LABEL_HELP = {
+  missing: '링크가 잘렸거나 이 집의 라벨이 아니에요. 물건 이름으로 찾아 주세요.',
+  revoked: '새 라벨로 바뀐 예전 라벨이에요. 새 라벨을 스캔하거나 물건 이름으로 찾아 주세요.',
+  login: '이 라벨은 집 구성원에게만 열려요. 로그인하면 바로 수납을 열 수 있어요.',
+  unassigned: '아직 어느 수납에도 연결하지 않은 새 라벨이에요. 라벨 연결은 이번 시안 범위 밖이에요.',
+  rate: '짧은 시간에 라벨을 너무 많이 열었어요. 1분 뒤 다시 열 수 있어요.',
+};
+function labelNoticeHtml(scan) {
+  if (!scan) return '';
+  if (scan.phase === 'loading') return '<div class="note note--info" role="status"><p class="note-title">라벨을 읽는 중</p></div>';
+  if (scan.phase === 'error') return `<div class="note note--danger" role="alert"><p class="note-title">라벨을 읽지 못했어요</p><p>${esc(scan.msg)}</p></div>`;
+  const result = scan.result;
+  if (result.state === 'private') return '';
+  if (result.state === 'public') {
+    return `<div class="note note--info" role="status"><p class="note-title">${esc(result.name)}</p>
+      <p>이 집 구성원이 아니어서 소유자가 공개한 내용만 보여요.</p>
+      ${result.items ? `<ul class="note-list">${result.items.map(entry => `<li>${esc(entry.name)} ${entry.quantity}개</li>`).join('')}</ul>` : '<p>공개된 물건 목록이 없어요.</p>'}</div>`;
+  }
+  return `<div class="note note--${result.state === 'rate' ? 'warn' : 'danger'}" role="alert">
+    <p class="note-title">${LABEL_TITLES[result.state]}</p><p>${LABEL_HELP[result.state]}</p></div>`;
+}
+
+async function runSearch(s, db, query, after) {
+  const seq = ++s.seq;
+  s.phase = 'loading'; s.query = query; s.notice = null; s.error = ''; render();
+  try {
+    const ids = await db.search(query);
+    if (seq !== s.seq) return;
+    s.results = ids; s.phase = ids.length ? 'results' : 'empty';
+    announce(ids.length ? `‘${query}’ 검색 결과 ${ids.length}개` : `‘${query}’ 검색 결과가 없어요`);
+    after?.(ids);
+  } catch (error) {
+    if (seq !== s.seq) return;
+    s.phase = 'error'; s.error = errorMessage(error); s.errorKind = classify(error);
+  }
+  render();
+}
+
+async function scanLabel(s, db, raw, after) {
+  const seq = ++s.seq;
+  s.scan = { phase: 'loading' }; render();
+  try {
+    const result = await db.resolveLabel(raw);
+    if (seq !== s.seq) return;
+    s.scan = { phase: 'done', result };
+    after?.(result);
+  } catch (error) {
+    if (seq !== s.seq) return;
+    s.scan = { phase: 'error', msg: errorMessage(error) };
+  }
+  render();
+}
+
+async function mutate(s, task, onDone, retry) {
+  if (s.busy) return; // 같은 화면에서 두 번 누르는 것을 막는다
+  s.busy = true; s.notice = null; s.retry = retry; render();
+  try {
+    const result = await task();
+    s.busy = false; onDone(result);
+  } catch (error) {
+    s.busy = false; s.notice = { kind: classify(error), msg: errorMessage(error) };
+  }
+  render();
+}
+
+function takeOut(s, db, id, count, after, key = newKey()) {
+  const item = db.item(id);
+  if (!item) return;
+  const n = Number(count);
+  if (!Number.isInteger(n) || n < 1) { s.notice = { kind: 'invalid', msg: '꺼낼 개수는 1 이상의 정수로 적어 주세요.' }; return render(); }
+  if (n > item.quantity) { s.notice = { kind: 'invalid', msg: `남은 수량은 ${item.quantity}개예요. 그보다 많이 꺼낼 수 없어요.` }; return render(); }
+  if (n === item.quantity) { s.notice = { kind: 'risk', itemId: id, count: n }; return render(); }
+  const input = toInput(item, { quantity: item.quantity - n });
+  const last = { kind: 'take', itemId: id, name: item.name, count: n, left: item.quantity - n, path: db.path(item), at: Date.now() };
+  return mutate(s, () => db.saveItems([input], id, key), () => { announce(`기록했어요. ${item.name} ${n}개 꺼냄, 남은 ${last.left}개`); after(last); },
+    () => takeOut(s, db, id, n, after, key));
+}
+function putIn(s, db, id, count, after, key = newKey()) {
+  const item = db.item(id);
+  if (!item) return;
+  const input = toInput(item, { quantity: item.quantity + Number(count) });
+  try { parseItemInput(input); } catch (error) { s.notice = { kind: 'invalid', msg: errorMessage(error) }; return render(); }
+  const last = { kind: 'put', itemId: id, name: item.name, count: Number(count), left: input.quantity, path: db.path(item), at: Date.now() };
+  return mutate(s, () => db.saveItems([input], id, key), () => { announce(`기록했어요. ${item.name} ${count}개 넣음`); after(last); },
+    () => putIn(s, db, id, count, after, key));
+}
+function removeAll(s, db, id, after, key = newKey()) {
+  const item = db.item(id);
+  if (!item) return;
+  const last = { kind: 'remove', itemId: id, name: item.name, count: item.quantity, left: 0, path: db.path(item), at: Date.now() };
+  return mutate(s, () => db.removeItem(id, key), () => { announce(`${item.name} 기록을 지웠어요`); after(last); },
+    () => removeAll(s, db, id, after, key));
+}
+function createItem(s, db, form, after, key = newKey()) {
+  const input = {
+    name: form.name, storage_unit_id: form.storageId, quantity: form.quantity === '' ? NaN : Number(form.quantity),
+    category: '', tags: [], memo: '', purchase_date: null, expiration_date: null,
+  };
+  try { parseItemInput(input); } catch (error) { s.notice = { kind: 'invalid', msg: errorMessage(error), field: error.issues[0].path[0] }; return render(); }
+  return mutate(s, () => db.saveItems([input], undefined, key), ids => {
+    const item = db.item(ids[0]);
+    announce(`${input.name.trim()} ${input.quantity}개를 기록했어요`);
+    after({ kind: 'create', itemId: ids[0], name: input.name.trim(), count: input.quantity, left: input.quantity, path: item ? db.path(item) : '', at: Date.now() });
+  }, () => createItem(s, db, form, after, key));
+}
+const invalidField = (s, field) => (s.notice?.kind === 'invalid' && s.notice.field === field ? 'aria-invalid="true"' : '');
+
+/* =====================================================================
+ * 5. 시안 A — 물건 통장: 한 줄로 적으면 잔고를 조회하고, 꺼내면 거래 내역에 찍힌다
+ * ===================================================================== */
+function initA() {
+  return { draft: '', phase: 'idle', query: '', results: [], seq: 0, notice: null, busy: false, retry: null,
+    ledger: [], newItem: null, scan: null, picker: false, choose: null, error: '', errorKind: '' };
+}
+// 시안 A 전용 입력 해석(원본 규칙 아님): "<이름> [개수] [꺼냄|넣음|다 씀]" 또는 라벨 링크
+function parseCommand(text) {
+  const t = text.trim();
+  const link = t.match(/\/q\/([A-Za-z0-9_-]+)\/?$/) || t.match(/^([A-Za-z0-9_-]{30,})$/);
+  if (link) return { kind: 'label', token: link[1] };
+  const m = t.match(/^(.*?)(?:\s+(-?\d+(?:\.\d+)?)\s*개?)?\s*(꺼냄|다\s?씀|넣음)?$/);
+  const verb = m?.[3] ? m[3].replace(/\s/g, '') : null;
+  return { kind: 'cmd', name: (m?.[1] ?? t).trim(), count: m?.[2] !== undefined ? Number(m[2]) : null, verb: verb === '다씀' ? '다 씀' : verb };
+}
+function logA(s, db) {
+  return last => {
+    s.ledger.forEach(line => { line.fresh = false; });
+    s.ledger.push({ ...last, fresh: true });
+    s.phase = 'saved';
+    if (last.kind === 'create') { s.newItem = null; s.results = [last.itemId]; s.query = last.name; }
+    if (last.kind === 'remove') s.results = s.results.filter(id => id !== last.itemId);
+  };
+}
+function renderA(s, db) {
+  return `<div class="scr a-scr">
+    <header class="a-head"><div><p class="a-owner">${esc(db.home.name)}</p><h1 class="a-title">물건 통장</h1></div>${roleTag(s)}</header>
+    <div class="a-body">${aInquiry(s, db)}${aLedger(s)}</div>
+    ${aCommand(s)}
+  </div>`;
+}
+function aInquiry(s, db) {
+  const scan = s.scan?.phase === 'done' && s.scan.result.state === 'private' ? '' : labelNoticeHtml(s.scan);
+  if (s.newItem) return scan + aNewForm(s, db);
+  const q = esc(s.query);
+  if (s.phase === 'loading') {
+    return `<section class="a-sheet" aria-busy="true"><p class="a-sheet-title">‘${q}’ 잔고 조회 중</p><div class="skel"></div><div class="skel"></div></section>`;
+  }
+  if (s.phase === 'error') {
+    return `<section class="a-sheet"><div class="note note--danger" role="alert"><p class="note-title">잔고를 조회하지 못했어요</p><p>${esc(s.error)}</p>
+      ${s.errorKind === 'login' ? `<p class="note-help">${NOTICE_HELP.login}</p>` : `<div class="note-acts">${btn('다시 조회', 'a-research', '', 'btn btn--ghost')}</div>`}</div></section>`;
+  }
+  if (s.phase === 'empty') {
+    return scan + `<section class="a-sheet"><h2 class="a-sheet-title" tabindex="-1" data-key="a-sheet">‘${q}’ 잔고가 없어요</h2>
+      <p class="a-sheet-sub">이름을 바꿔 적어 보세요. 새로 들여놓은 물건이면 새 줄을 열어 기록해요.</p>
+      <div class="form-acts">${btn('새 줄 열기', 'a-open-new', s.query)}</div></section>`;
+  }
+  if (s.phase === 'results' || s.phase === 'saved') {
+    const rows = s.results.map(id => aRow(s, db, id)).join('');
+    const opened = s.scan?.phase === 'done' && s.scan.result.state === 'private';
+    return scan + `<section class="a-sheet">
+      <h2 class="a-sheet-title" tabindex="-1" data-key="a-sheet">${opened ? `라벨로 연 ${q}` : `‘${q}’ 잔고`}</h2>
+      ${s.choose ? `<p class="a-sheet-sub">‘${esc(s.choose.name)}’과 맞는 줄이 여럿이에요. 꺼낼 줄을 골라 주세요.</p>` : ''}
+      ${noticeHtml(s.notice, 'a-retry')}
+      ${rows || '<p class="a-sheet-sub">남은 줄이 없어요.</p>'}</section>`;
+  }
+  return scan;
+}
+function aRow(s, db, id) {
+  const item = db.item(id);
+  if (!item) return '';
+  const risk = s.notice?.kind === 'risk' && s.notice.itemId === id;
+  return `<article class="a-acct">
+    <div class="a-acct-main"><h3 class="a-acct-name">${esc(item.name)}</h3>
+      <p class="a-acct-path">${esc(db.path(item).split(' › ').slice(1).join(' › '))}</p>
+      ${item.memo ? `<p class="a-acct-memo">${esc(item.memo)}</p>` : ''}${expiredFlag(item)}</div>
+    <p class="a-bal"><span class="a-bal-label">잔고</span><span class="a-bal-num">${item.quantity}</span></p>
+    <div class="a-acts">${btn('1개 꺼냄', 'a-take', id, 'btn', busyAttr(s))}${btn('다 씀', 'a-useup', id, 'btn btn--ghost', busyAttr(s))}</div>
+    ${risk ? aRisk(s, item) : ''}
+  </article>`;
+}
+function aRisk(s, item) {
+  return `<div class="note note--danger" role="alert" tabindex="-1" data-key="risk">
+    <p class="note-title">잔고가 0이 되면 이 줄이 지워져요</p>
+    <p>${esc(item.name)} ${item.quantity}개를 모두 꺼내면 물건 기록이 삭제돼요. 지운 기록은 되돌릴 수 없어요.</p>
+    <div class="note-acts">${btn('기록 지우기', 'a-confirm-remove', item.id, 'btn btn--danger', busyAttr(s))}
+      ${item.quantity > 1 ? btn('1개 남기고 꺼냄', 'a-keep-one', item.id, 'btn btn--ghost', busyAttr(s)) : btn('그대로 두기', 'a-dismiss', '', 'btn btn--ghost')}</div>
+  </div>`;
+}
+function aNewForm(s, db) {
+  const f = s.newItem;
+  return `<section class="a-sheet"><h2 class="a-sheet-title" tabindex="-1" data-key="a-sheet">새 줄 열기</h2>
+    <form class="form" data-submit="a-create" novalidate>
+      <label class="field">물건 이름<input data-key="a-new-name" data-bind="newItem.name" value="${esc(f.name)}" ${invalidField(s, 'name')}></label>
+      <label class="field">넣은 개수<input type="number" inputmode="numeric" data-bind="newItem.quantity" value="${esc(f.quantity)}" ${invalidField(s, 'quantity')}></label>
+      <label class="field">보관할 곳<select data-bind="newItem.storageId" ${invalidField(s, 'storage_unit_id')}>
+        <option value="">고르기</option>${storageOptions(db).map(o => `<option value="${o.id}" ${o.id === f.storageId ? 'selected' : ''}>${esc(o.path)}</option>`).join('')}
+      </select></label>
+      ${noticeHtml(s.notice, 'a-retry')}
+      <div class="form-acts"><button class="btn" ${busyAttr(s)}>${s.busy ? '기록 중' : '새 줄 열기'}</button>${btn('취소', 'a-cancel-new', '', 'btn btn--ghost')}</div>
+    </form></section>`;
+}
+function aLedger(s) {
+  const verb = { take: '꺼냄', put: '넣음', remove: '다 씀', create: '새 줄' };
+  const rows = s.ledger.slice().reverse().map(line => `<tr>
+      <td class="a-c-time">${timeLabel(line.at)}</td>
+      <td>${esc(line.name)} ${verb[line.kind]}<span class="a-memo-path">${esc(line.path.split(' › ').slice(-2).join(' › '))}${line.kind === 'remove' ? ' · 기록 지움' : ''}</span>
+        ${line.fresh && s.phase === 'saved' ? '<span class="a-stamp">기록됨</span>' : ''}</td>
+      <td class="a-c-num a-out">${line.kind === 'take' || line.kind === 'remove' ? line.count : ''}</td>
+      <td class="a-c-num a-in">${line.kind === 'put' || line.kind === 'create' ? line.count : ''}</td>
+      <td class="a-c-num">${line.kind === 'remove' ? '–' : line.left}</td></tr>`).join('');
+  return `<section class="a-page" aria-labelledby="a-ledger-h">
+    <div class="a-page-head"><h2 id="a-ledger-h">거래 내역</h2><p>오늘</p></div>
+    ${rows ? `<table class="a-table"><thead><tr><th class="a-c-time">시각</th><th>적요</th><th class="a-c-num">출</th><th class="a-c-num">입</th><th class="a-c-num">잔고</th></tr></thead><tbody>${rows}</tbody></table>`
+      : '<p class="a-empty">오늘 적은 줄이 아직 없어요. 아래에 ‘여권 1 꺼냄’처럼 적어 보세요.</p>'}
+  </section>`;
+}
+function aCommand(s) {
+  const invalid = s.notice?.kind === 'invalid' && s.notice.source === 'cmd';
+  return `<form class="a-cmd" data-submit="a-submit" novalidate>
+    <label class="a-cmd-label" for="a-cmd">물건 이름만 적으면 조회, 개수와 동사를 붙이면 바로 기록해요</label>
+    <div class="a-cmd-row">
+      <input id="a-cmd" data-key="a-cmd" data-bind="draft" value="${esc(s.draft)}" placeholder="여권 1 꺼냄" autocomplete="off" enterkeyhint="done"
+        ${invalid ? 'aria-invalid="true" aria-describedby="a-cmd-err"' : ''}>
+      <button class="a-cmd-go" ${busyAttr(s)}>적기</button>
+    </div>
+    ${invalid ? `<p class="a-cmd-err" id="a-cmd-err" role="alert">${esc(s.notice.msg)}</p>` : ''}
+    <div class="a-verbs" role="group" aria-label="동사 붙이기">
+      ${['꺼냄', '넣음', '다 씀'].map(v => btn(v, 'a-verb', v, 'a-verb')).join('')}
+      ${btn(s.picker ? '라벨 링크 닫기' : '라벨 링크 붙여넣기', 'a-picker', '', 'a-verb', `aria-expanded="${s.picker}"`)}
+    </div>
+    ${s.picker ? `<div class="a-picker" role="group" aria-label="시안용 라벨 링크">${SAMPLE_LABELS.map(l => btn(l.label, 'a-paste', l.token, '')).join('')}</div>` : ''}
+  </form>`;
+}
+function submitA(s, db) {
+  if (s.busy) return;
+  const cmd = parseCommand(s.draft);
+  s.notice = null; s.newItem = null; s.choose = null;
+  if (cmd.kind === 'label') {
+    return scanLabel(s, db, cmd.token, result => {
+      if (result.state !== 'private') { s.phase = 'idle'; return; }
+      const place = db.unit(result.storage);
+      s.query = place ? place.name : '수납'; s.results = itemsInSubtree(db, result.storage);
+      s.phase = s.results.length ? 'results' : 'empty';
+    });
+  }
+  s.scan = null;
+  if (!cmd.name) { s.notice = { kind: 'invalid', source: 'cmd', msg: '찾을 물건 이름을 먼저 적어 주세요.' }; focusNext = 'a-cmd'; return render(); }
+  if (cmd.count !== null && (!Number.isInteger(cmd.count) || cmd.count < 1)) {
+    s.notice = { kind: 'invalid', source: 'cmd', msg: '개수는 1 이상의 정수로 적어 주세요. 예: 여권 1 꺼냄' }; focusNext = 'a-cmd'; return render();
+  }
+  runSearch(s, db, cmd.name, ids => {
+    if (!cmd.verb) return;
+    if (cmd.verb === '넣음' && !ids.length) { s.newItem = { name: cmd.name, quantity: String(cmd.count ?? 1), storageId: '' }; return; }
+    const exact = ids.filter(id => db.item(id).name.toLowerCase() === cmd.name.toLowerCase());
+    const target = exact.length === 1 ? exact[0] : ids.length === 1 ? ids[0] : null;
+    if (!target) { if (ids.length) s.choose = cmd; return; }
+    if (cmd.verb === '꺼냄') takeOut(s, db, target, cmd.count ?? 1, logA(s, db));
+    else if (cmd.verb === '다 씀') s.notice = { kind: 'risk', itemId: target, count: db.item(target).quantity };
+    else putIn(s, db, target, cmd.count ?? 1, logA(s, db));
+  });
+}
+const A_ACTIONS = {
+  'a-submit': submitA,
+  'a-research': (s, db) => runSearch(s, db, s.query),
+  'a-verb': (s, db, verb) => { s.draft = s.draft.replace(/\s*(꺼냄|넣음|다\s?씀)\s*$/, '').trimEnd() + ' ' + verb; focusNext = 'a-cmd'; render(); },
+  'a-picker': s => { s.picker = !s.picker; render(); },
+  'a-paste': (s, db, raw) => { s.draft = 'https://organize-mate.example/q/' + raw; s.picker = false; focusNext = 'a-cmd'; render(); },
+  'a-take': (s, db, id) => takeOut(s, db, id, 1, logA(s, db)),
+  'a-useup': (s, db, id) => { s.notice = { kind: 'risk', itemId: id, count: db.item(id)?.quantity }; focusNext = 'risk'; render(); },
+  'a-confirm-remove': (s, db, id) => removeAll(s, db, id, logA(s, db)),
+  'a-keep-one': (s, db, id) => { const item = db.item(id); if (item) takeOut(s, db, id, item.quantity - 1, logA(s, db)); },
+  'a-dismiss': s => { s.notice = null; render(); },
+  'a-retry': s => s.retry?.(),
+  'a-open-new': (s, db, name) => { s.newItem = { name, quantity: '1', storageId: '' }; s.notice = null; focusNext = 'a-new-name'; render(); },
+  'a-create': (s, db) => createItem(s, db, s.newItem, logA(s, db)),
+  'a-cancel-new': s => { s.newItem = null; s.notice = null; render(); },
+};
+
+/* =====================================================================
+ * 6. 시안 B — 길 안내 표지: 목적지 → 층·방·가구·칸 표지 → 라벨로 도착 확인 → 꺼낸 개수
+ * ===================================================================== */
+function initB() {
+  return { step: 'search', draft: '', phase: 'idle', query: '', results: [], seq: 0, notice: null, busy: false, retry: null,
+    target: null, sign: 0, take: 1, scan: null, scanOpen: false, scanMatch: false, scanWrong: '', code: '', newItem: null, last: null, error: '', errorKind: '' };
+}
+const B_STEPS = ['목적지', '가는 길', '도착'];
+function renderB(s, db) {
+  const index = { search: 0, route: 1, arrive: 2, done: 3 }[s.step];
+  const body = s.step === 'search' ? bSearch(s, db) : s.step === 'route' ? bRoute(s, db) : s.step === 'arrive' ? bArrive(s, db) : bDone(s);
+  return `<div class="scr b-scr">
+    <header class="b-top">
+      <div class="b-top-row">${index > 0 && index < 3 ? btn('뒤로', 'b-back', '', 'b-back') : `<p class="b-home">${esc(db.home.name)}</p>`}${roleTag(s)}</div>
+      <ol class="b-steps" aria-label="진행 단계">${B_STEPS.map((label, i) => `<li class="${i < index ? 'is-done' : ''}" ${i === index ? 'aria-current="step"' : ''}>${i + 1}. ${label}</li>`).join('')}</ol>
+    </header>
+    <div class="b-main">${body}</div>
+  </div>`;
+}
+function bSearch(s, db) {
+  let list = '';
+  if (s.newItem) list = bNewForm(s, db);
+  else if (s.phase === 'loading') list = `<div class="b-dests" aria-busy="true"><p class="b-sub">목적지를 찾는 중</p><div class="skel"></div><div class="skel"></div></div>`;
+  else if (s.phase === 'error') {
+    list = `<div class="note note--danger" role="alert"><p class="note-title">목적지를 불러오지 못했어요</p><p>${esc(s.error)}</p>
+      ${s.errorKind === 'login' ? `<p class="note-help">${NOTICE_HELP.login}</p>` : `<div class="note-acts">${btn('다시 찾기', 'b-research', '', 'btn btn--ghost')}</div>`}</div>`;
+  } else if (s.phase === 'empty') {
+    list = `<div class="note note--info" tabindex="-1" data-key="b-result"><p class="note-title">‘${esc(s.query)}’ 목적지가 없어요</p>
+      <p>이름을 바꿔 찾아 보세요. 지금 넣어 둘 물건이라면 둘 곳을 정해 새로 기록해요.</p>
+      <div class="note-acts">${btn('새로 기록하기', 'b-open-new', s.query)}</div></div>`;
+  } else if (s.phase === 'results' || s.phase === 'saved') {
+    list = `<p class="b-sub" tabindex="-1" data-key="b-result">${s.scan?.result?.state === 'private' ? `라벨로 연 ${esc(s.query)}` : `‘${esc(s.query)}’`} 목적지 ${s.results.length}곳</p>
+      <ul class="b-dests">${s.results.map(id => bDest(db, id)).join('')}</ul>`;
+  }
+  return `<h1 class="b-q">무엇을 찾으러 갈까요?</h1>
+    <form class="b-search" data-submit="b-find" role="search" novalidate>
+      <label class="sr-only" for="b-q">찾을 물건</label>
+      <input id="b-q" data-key="b-q" data-bind="draft" value="${esc(s.draft)}" placeholder="물건, 방, 메모" autocomplete="off">
+      <button class="b-go">찾기</button>
+    </form>
+    ${noticeHtml(s.notice)}
+    ${btn(s.scanOpen ? '라벨 스캔 닫기' : '수납 라벨을 스캔해서 시작', 'b-scan-open', '', 'btn btn--ghost', `aria-expanded="${s.scanOpen}"`)}
+    ${s.scanOpen ? bScan(s) : ''}
+    ${list}`;
+}
+function bDest(db, id) {
+  const item = db.item(id);
+  if (!item) return '';
+  const chain = chainOf(db, item);
+  const room = chain.find(entry => entry.kind === '방');
+  const rest = chain.filter(entry => entry.kind === '수납' || entry.kind === '칸').map(entry => entry.name).join(' ');
+  return `<li><button type="button" class="b-dest" data-act="b-pick" data-arg="${id}">
+    <span class="b-dest-name">${esc(item.name)}</span>
+    <span class="b-dest-room">${esc(room?.name ?? '')}</span>
+    <span class="b-dest-where">${esc(chain[0]?.name ?? '')} ${esc(rest)}, 남은 ${item.quantity}개${isExpired(item) ? ', 유통기한 지남' : ''}</span>
+  </button></li>`;
+}
+function bScan(s) {
+  return `<section class="b-scan" aria-label="라벨 스캔">
+    <div class="b-viewfinder" aria-hidden="true"></div>
+    <p class="b-sub">시안에서는 카메라 대신 아래 라벨 중 하나를 비춘 것으로 해요.</p>
+    <div class="b-labels">${SAMPLE_LABELS.map(l => btn(l.label, 'b-scan', l.token, 'b-label-btn')).join('')}</div>
+    <form class="b-code" data-submit="b-scan-code" novalidate>
+      <label class="sr-only" for="b-code">라벨 아래 적힌 코드</label>
+      <input id="b-code" class="b-label-btn" data-key="b-code" data-bind="code" value="${esc(s.code)}" placeholder="라벨 코드 직접 입력" autocomplete="off">
+      <button class="btn">읽기</button>
+    </form>
+    ${labelNoticeHtml(s.scan)}
+    ${s.scanWrong ? `<div class="note note--warn" role="alert"><p class="note-title">여기는 ${esc(s.scanWrong)}이에요</p><p>표지를 따라 다시 이동해 주세요.</p></div>` : ''}
+  </section>`;
+}
+function bRoute(s, db) {
+  const item = db.item(s.target);
+  if (!item) return bGone();
+  const chain = chainOf(db, item);
+  const last = chain.length - 1;
+  const current = chain[Math.min(s.sign, last)];
+  return `<p class="b-route-for" tabindex="-1" data-key="b-route">${esc(item.name)} 찾으러 가는 길</p>
+    <ol class="b-post">${chain.map((entry, i) => `<li class="b-sign ${i < s.sign ? 'is-passed' : ''}" ${i === s.sign ? 'aria-current="step"' : ''}>
+      <span class="b-arrow" aria-hidden="true"></span><span class="b-sign-kind">${entry.kind}</span><span class="b-sign-name">${esc(entry.name)}</span></li>`).join('')}</ol>
+    <div class="b-acts">
+      ${s.sign < last ? btn(`${current.name}에 왔어요`, 'b-next', '', 'btn', 'data-key="b-next"') : btn(`${current.name}을 열었어요`, 'b-arrive', '', 'btn', 'data-key="b-next"')}
+      ${btn(s.scanOpen ? '라벨 스캔 닫기' : '라벨을 스캔해서 바로 도착', 'b-scan-open', '', 'btn btn--ghost', `aria-expanded="${s.scanOpen}"`)}
+    </div>
+    ${s.scanOpen ? bScan(s) : ''}`;
+}
+function bArrive(s, db) {
+  const item = db.item(s.target);
+  if (!item) return bGone();
+  const chain = chainOf(db, item);
+  const end = chain[chain.length - 1];
+  const risk = s.notice?.kind === 'risk';
+  return `<section class="b-big"><p class="b-big-kind">${end.kind}</p><h1 tabindex="-1" data-key="b-arrive">${esc(end.name)}</h1>
+      <p>${esc(chain.slice(0, -1).map(entry => entry.name).join(' '))}</p></section>
+    ${s.scanMatch ? '<div class="note note--ok" role="status"><p class="note-title">라벨이 맞아요</p><p>찾던 수납 앞에 도착했어요.</p></div>' : ''}
+    <section class="b-item">
+      <h2 class="b-item-name">${esc(item.name)}</h2>
+      <p class="b-sub">${item.memo ? esc(item.memo) + '. ' : ''}남은 ${item.quantity}개</p>${expiredFlag(item)}
+      <p class="b-stepper-label" id="b-take-label">꺼낼 개수</p>
+      <div class="b-stepper" role="group" aria-labelledby="b-take-label">
+        ${btn('−', 'b-dec', '', '', 'aria-label="하나 줄이기"')}<output aria-live="polite">${s.take}</output>${btn('+', 'b-inc', '', '', 'aria-label="하나 늘리기"')}
+      </div>
+      ${noticeHtml(s.notice, 'b-retry')}
+      ${risk ? `<div class="note note--danger" role="alert" tabindex="-1" data-key="risk"><p class="note-title">모두 꺼내면 기록이 지워져요</p>
+        <p>${esc(item.name)} ${item.quantity}개를 다 꺼내면 이 물건 기록을 삭제해요. 지운 기록은 되돌릴 수 없어요.</p>
+        <div class="note-acts">${btn('기록 지우기', 'b-confirm-remove', '', 'btn btn--danger', busyAttr(s))}${item.quantity > 1 ? btn('1개 남기고 꺼냄', 'b-keep-one', '', 'btn btn--ghost', busyAttr(s)) : btn('그대로 두기', 'b-dismiss', '', 'btn btn--ghost')}</div></div>` : ''}
+      <div class="b-acts">${btn(s.busy ? '기록 중' : `${s.take}개 꺼내고 기록`, 'b-take', '', 'btn', busyAttr(s))}${btn('다 썼어요', 'b-useup', '', 'btn btn--ghost', busyAttr(s))}</div>
+    </section>`;
+}
+function bDone(s) {
+  const last = s.last;
+  const text = !last ? '' : last.kind === 'take' ? `${last.name} ${last.count}개를 꺼냈어요. 남은 ${last.left}개는 그 자리에 있어요.`
+    : last.kind === 'remove' ? `${last.name} 기록을 지웠어요.` : `${last.name} ${last.count}개를 ${last.path.split(' › ').slice(-2).join(' ')}에 기록했어요.`;
+  return `<section class="b-done" role="status"><h1 tabindex="-1" data-key="b-done">기록했어요</h1><p>${esc(text)}</p></section>
+    <div class="b-acts">${btn('다른 물건 찾으러 가기', 'b-restart')}</div>`;
+}
+function bGone() {
+  return `<div class="note note--warn" role="alert"><p class="note-title">이 물건 기록이 없어졌어요</p><p>다른 기기에서 지웠을 수 있어요.</p>
+    <div class="note-acts">${btn('목적지 다시 고르기', 'b-restart')}</div></div>`;
+}
+function bNewForm(s, db) {
+  const f = s.newItem;
+  return `<form class="form b-item" data-submit="b-create" novalidate>
+    <h2 class="b-item-name" tabindex="-1" data-key="b-new">새 목적지 만들기</h2>
+    <label class="field">물건 이름<input data-key="b-new-name" data-bind="newItem.name" value="${esc(f.name)}" ${invalidField(s, 'name')}></label>
+    <label class="field">개수<input type="number" inputmode="numeric" data-bind="newItem.quantity" value="${esc(f.quantity)}" ${invalidField(s, 'quantity')}></label>
+    <fieldset class="b-radios" ${invalidField(s, 'storage_unit_id')}><legend class="b-stepper-label">둘 곳</legend>
+      ${storageOptions(db).map(o => `<label class="b-radio"><input type="radio" name="b-place" value="${o.id}" data-bind="newItem.storageId" ${o.id === f.storageId ? 'checked' : ''}>${esc(o.path)}</label>`).join('')}
+    </fieldset>
+    ${noticeHtml(s.notice, 'b-retry')}
+    <div class="form-acts"><button class="btn" ${busyAttr(s)}>${s.busy ? '기록 중' : '기록하기'}</button>${btn('취소', 'b-cancel-new', '', 'btn btn--ghost')}</div>
+  </form>`;
+}
+function afterScanB(s, db) {
+  return result => {
+    s.scanWrong = '';
+    if (result.state !== 'private') return;
+    const place = db.unit(result.storage);
+    if (s.step === 'search') {
+      s.query = place?.name ?? '수납'; s.results = itemsInSubtree(db, result.storage); s.phase = s.results.length ? 'results' : 'empty'; return;
+    }
+    const item = db.item(s.target);
+    const chain = item ? chainOf(db, item) : [];
+    if (chain.some(entry => entry.id === result.storage)) {
+      s.scanMatch = true; s.step = 'arrive'; s.sign = chain.length - 1; s.scanOpen = false; focusNext = 'b-arrive';
+    } else s.scanWrong = place?.name ?? '다른 수납';
+  };
+}
+const doneB = s => last => { s.last = last; s.step = 'done'; s.notice = null; focusNext = 'b-done'; };
+const B_ACTIONS = {
+  'b-find': (s, db) => {
+    const q = s.draft.trim();
+    s.newItem = null; s.scan = null; s.scanWrong = '';
+    if (!q) { s.notice = { kind: 'invalid', msg: '찾을 물건 이름을 적어 주세요.' }; focusNext = 'b-q'; return render(); }
+    runSearch(s, db, q);
+  },
+  'b-research': (s, db) => runSearch(s, db, s.query),
+  'b-pick': (s, db, id) => { Object.assign(s, { target: id, step: 'route', sign: 0, take: 1, scan: null, scanOpen: false, scanMatch: false, scanWrong: '', notice: null }); focusNext = 'b-route'; render(); },
+  'b-next': s => { s.sign += 1; s.scanWrong = ''; focusNext = 'b-next'; render(); },
+  'b-arrive': s => { s.step = 'arrive'; s.scanOpen = false; focusNext = 'b-arrive'; render(); },
+  'b-back': s => {
+    s.notice = null; s.scanWrong = '';
+    if (s.step === 'arrive') { s.step = 'route'; s.scanMatch = false; } else { s.step = 'search'; s.scan = null; }
+    render();
+  },
+  'b-scan-open': s => { s.scanOpen = !s.scanOpen; render(); },
+  'b-scan': (s, db, raw) => scanLabel(s, db, raw, afterScanB(s, db)),
+  'b-scan-code': (s, db) => scanLabel(s, db, s.code.trim(), afterScanB(s, db)),
+  'b-dec': s => { s.take = Math.max(1, s.take - 1); s.notice = null; render(); },
+  'b-inc': (s, db) => { const item = db.item(s.target); s.take = Math.min(item ? item.quantity : 1, s.take + 1); s.notice = null; render(); },
+  'b-take': (s, db) => takeOut(s, db, s.target, s.take, doneB(s)),
+  'b-useup': (s, db) => { s.notice = { kind: 'risk', itemId: s.target }; focusNext = 'risk'; render(); },
+  'b-confirm-remove': (s, db) => removeAll(s, db, s.target, doneB(s)),
+  'b-keep-one': (s, db) => { const item = db.item(s.target); if (item) takeOut(s, db, s.target, item.quantity - 1, doneB(s)); },
+  'b-dismiss': s => { s.notice = null; render(); },
+  'b-retry': s => s.retry?.(),
+  'b-open-new': (s, db, name) => { s.newItem = { name, quantity: '1', storageId: '' }; s.notice = null; focusNext = 'b-new-name'; render(); },
+  'b-create': (s, db) => createItem(s, db, s.newItem, last => { s.newItem = null; doneB(s)(last); }),
+  'b-cancel-new': s => { s.newItem = null; s.notice = null; render(); },
+  'b-restart': s => { const seq = s.seq; Object.assign(s, initB(), { seq }); focusNext = 'b-q'; render(); },
+};
+
+/* =====================================================================
+ * 7. 시안 C — 꺼낼 목록: 여러 물건을 담고, 집을 도는 순서로 체크하며 꺼낸 뒤 한 번에 기록
+ * ===================================================================== */
+function initC() {
+  return { step: 'collect', loaded: false, loading: false, loadError: '', loadErrorKind: '', draft: '', phase: 'idle', query: '', results: [],
+    seq: 0, picked: {}, checked: {}, notice: null, busy: false, retry: null, scan: null, scanOpen: false, scanAdded: null,
+    newItem: null, savedNote: '', summary: null, error: '', errorKind: '' };
+}
+async function loadC(s, db) {
+  s.loading = true; s.loadError = ''; render();
+  try { await db.listItems(); s.loaded = true; } catch (error) { s.loadError = errorMessage(error); s.loadErrorKind = classify(error); }
+  s.loading = false; render();
+}
+function routeOrder(db, ids) {
+  const key = id => {
+    const item = db.item(id);
+    const place = db.unit(item.storage_unit_id);
+    const room = db.data.rooms.find(entry => entry.id === place?.room_id);
+    const floor = db.data.floors.find(entry => entry.id === room?.floor_id);
+    return { floor: floor?.sort_order ?? 0, room: room?.name ?? '', path: db.path(item) };
+  };
+  return ids.filter(id => db.item(id)).sort((left, right) => {
+    const a = key(left), b = key(right);
+    return a.floor - b.floor || a.room.localeCompare(b.room, 'ko') || a.path.localeCompare(b.path, 'ko');
+  });
+}
+function renderC(s, db) {
+  const count = Object.keys(s.picked).filter(id => db.item(id)).length;
+  const body = s.step === 'collect' ? cCollect(s, db) : s.step === 'slip' ? cSlip(s, db) : cDone(s);
+  return `<div class="scr c-scr">
+    <header class="c-bar"><p class="c-bar-count"><strong>${count}</strong>꺼낼 목록</p>
+      ${roleTag(s)}
+      ${s.step === 'collect' ? btn('목록 보기', 'c-open-slip', '', 'c-bar-btn') : btn('더 담기', 'c-collect', '', 'c-bar-btn')}</header>
+    ${body}
+  </div>`;
+}
+function cChip(s, db, id) {
+  const item = db.item(id);
+  if (!item) return '';
+  const room = chainOf(db, item).find(entry => entry.kind === '방');
+  return `<button type="button" class="c-chip" data-act="c-toggle" data-arg="${id}" aria-pressed="${Boolean(s.picked[id])}">
+    <span class="c-chip-name">${esc(item.name)}</span><span class="c-chip-where">${esc(room?.name ?? '')}${isExpired(item) ? ', 유통기한 지남' : ''}</span></button>`;
+}
+function cCollect(s, db) {
+  let list;
+  if (s.newItem) list = cNewForm(s, db);
+  else if (!s.loaded) {
+    list = s.loadError
+      ? `<div class="note note--danger" role="alert"><p class="note-title">물건 목록을 불러오지 못했어요</p><p>${esc(s.loadError)}</p>
+          ${s.loadErrorKind === 'login' ? `<p class="note-help">${NOTICE_HELP.login}</p>` : `<div class="note-acts">${btn('다시 불러오기', 'c-reload', '', 'btn btn--ghost')}</div>`}</div>`
+      : '<div class="c-group" aria-busy="true"><p class="c-lede">물건 목록을 불러오는 중</p><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+  } else if (s.phase === 'loading') list = '<div class="c-group" aria-busy="true"><p class="c-lede">찾는 중</p><div class="skel"></div></div>';
+  else if (s.phase === 'error') {
+    list = `<div class="note note--danger" role="alert"><p class="note-title">찾지 못했어요</p><p>${esc(s.error)}</p>
+      <div class="note-acts">${btn('다시 찾기', 'c-research', '', 'btn btn--ghost')}</div></div>`;
+  } else if (s.phase === 'empty') {
+    list = `<div class="note note--info" tabindex="-1" data-key="c-result"><p class="note-title">‘${esc(s.query)}’은 기록에 없어요</p>
+      <p>다른 이름으로 찾아 보세요. 지금 들여놓은 물건이면 새로 기록해 둘 수 있어요.</p>
+      <div class="note-acts">${btn('새로 기록하기', 'c-open-new', s.query)}${btn('전체 보기', 'c-clear', '', 'btn btn--ghost')}</div></div>`;
+  } else if (s.query && (s.phase === 'results' || s.phase === 'saved')) {
+    list = `<section class="c-group"><h2 tabindex="-1" data-key="c-result">‘${esc(s.query)}’ ${s.results.length}개</h2>
+      <div class="c-chips">${s.results.map(id => cChip(s, db, id)).join('')}</div></section>`;
+  } else {
+    const groups = {};
+    db.data.items.forEach(item => { (groups[item.category || '분류 없음'] ||= []).push(item.id); });
+    list = Object.entries(groups).map(([name, ids]) => `<section class="c-group"><h2>${esc(name)}</h2>
+      <div class="c-chips">${ids.map(id => cChip(s, db, id)).join('')}</div></section>`).join('');
+  }
+  return `<div class="c-main">
+    <h1 class="c-title">무엇을 꺼낼까요?</h1>
+    <p class="c-lede">필요한 물건을 모두 담으면, 집 안을 한 바퀴 도는 순서로 목록을 정리해 드려요.</p>
+    <form class="c-filter" data-submit="c-find" role="search" novalidate>
+      <label class="sr-only" for="c-q">물건 찾기</label>
+      <input id="c-q" data-key="c-q" data-bind="draft" value="${esc(s.draft)}" placeholder="이름, 분류, 태그로 찾기" autocomplete="off">
+      <button class="btn">찾기</button>
+    </form>
+    <div class="c-row">${s.query ? btn('전체 보기', 'c-clear', '', 'btn btn--ghost') : ''}
+      ${btn(s.scanOpen ? '라벨 담기 닫기' : '선반 라벨로 한 번에 담기', 'c-scan-open', '', 'btn btn--ghost', `aria-expanded="${s.scanOpen}"`)}</div>
+    ${s.scanOpen ? `<section class="c-scan" aria-label="라벨로 담기"><p class="c-lede">시안에서는 카메라 대신 라벨을 골라요. 라벨이 붙은 수납의 물건을 모두 담아요.</p>
+      ${SAMPLE_LABELS.map(l => btn(l.label, 'c-scan', l.token, '')).join('')}${labelNoticeHtml(s.scan)}
+      ${s.scanAdded ? `<div class="note note--ok" role="status"><p class="note-title">${esc(s.scanAdded.name)}에서 ${s.scanAdded.count}개 담았어요</p></div>` : ''}</section>` : ''}
+    ${s.savedNote ? `<div class="note note--ok" role="status"><p class="note-title">${esc(s.savedNote)}</p></div>` : ''}
+    ${list}
+  </div>`;
+}
+function cNewForm(s, db) {
+  const f = s.newItem;
+  return `<form class="form c-paper" data-submit="c-create" novalidate>
+    <h2 class="c-title" tabindex="-1" data-key="c-new">새로 기록하기</h2>
+    <label class="field">물건 이름<input data-key="c-new-name" data-bind="newItem.name" value="${esc(f.name)}" ${invalidField(s, 'name')}></label>
+    <label class="field">개수<input type="number" inputmode="numeric" data-bind="newItem.quantity" value="${esc(f.quantity)}" ${invalidField(s, 'quantity')}></label>
+    <label class="field">보관할 곳<select data-bind="newItem.storageId" ${invalidField(s, 'storage_unit_id')}>
+      <option value="">고르기</option>${storageOptions(db).map(o => `<option value="${o.id}" ${o.id === f.storageId ? 'selected' : ''}>${esc(o.path)}</option>`).join('')}
+    </select></label>
+    ${noticeHtml(s.notice, 'c-retry')}
+    <div class="form-acts"><button class="btn" ${busyAttr(s)}>${s.busy ? '기록 중' : '기록하기'}</button>${btn('취소', 'c-cancel-new', '', 'btn btn--ghost')}</div>
+  </form>`;
+}
+function cSlip(s, db) {
+  const ids = routeOrder(db, Object.keys(s.picked));
+  if (!ids.length) {
+    return `<div class="c-main"><h1 class="c-title" tabindex="-1" data-key="c-slip">목록이 비어 있어요</h1>
+      <p class="c-lede">꺼낼 물건을 먼저 담아 주세요.</p>${btn('담으러 가기', 'c-collect')}</div>`;
+  }
+  const groups = [];
+  ids.forEach(id => {
+    const chain = chainOf(db, db.item(id));
+    const label = chain.slice(0, 2).map(entry => entry.name).join(' ');
+    const group = groups.find(entry => entry.label === label) || (groups.push({ label, ids: [] }), groups[groups.length - 1]);
+    group.ids.push(id);
+  });
+  const checkedCount = ids.filter(id => s.checked[id]).length;
+  const risk = s.notice?.kind === 'risk';
+  return `<div class="c-main">
+      <h1 class="c-title" tabindex="-1" data-key="c-slip">도는 순서대로 꺼내요</h1>
+      <p class="c-lede">꺼낸 줄에 체크하고 개수를 맞춘 뒤, 마지막에 한 번에 기록해요.</p>
+      <section class="c-paper">${groups.map(group => `<div class="c-room"><h2>${esc(group.label)}</h2>
+        <ul>${group.ids.map(id => cLine(s, db, id)).join('')}</ul></div>`).join('')}</section>
+    </div>
+    <div class="c-foot">
+      ${noticeHtml(s.notice, 'c-retry')}
+      ${risk ? `<div class="note note--danger" role="alert" tabindex="-1" data-key="risk"><p class="note-title">모두 꺼내면 지워지는 기록이 있어요</p>
+        <p>${s.notice.ids.map(id => db.item(id)).filter(Boolean).map(item => `${esc(item.name)} ${item.quantity}개`).join(', ')}를 다 꺼내면 기록을 삭제해요. 지운 기록은 되돌릴 수 없어요.</p>
+        <div class="note-acts">${btn('지우고 함께 기록', 'c-commit-confirm', '', 'btn btn--danger', busyAttr(s))}${btn('남겨 두기', 'c-keep', '', 'btn btn--ghost')}</div></div>` : ''}
+      ${btn(s.busy ? '기록 중' : `체크한 ${checkedCount}개 기록`, 'c-commit', '', 'btn', busyAttr(s))}
+    </div>`;
+}
+function cLine(s, db, id) {
+  const item = db.item(id);
+  const take = s.picked[id];
+  const where = chainOf(db, item).slice(2).map(entry => entry.name).join(' ');
+  return `<li class="c-line ${s.checked[id] ? 'is-checked' : ''}">
+    <label class="c-check"><input type="checkbox" data-act="c-check" data-arg="${id}" ${s.checked[id] ? 'checked' : ''}><span class="c-line-name">${esc(item.name)}</span></label>
+    ${expiredFlag(item)}
+    <p class="c-line-where">${esc(where)}${item.memo ? ', ' + esc(item.memo) : ''}</p>
+    <div class="c-line-tools">
+      <div class="c-step" role="group" aria-label="${esc(item.name)} 꺼낼 개수">
+        ${btn('−', 'c-dec', id, '', 'aria-label="하나 줄이기"')}<span>${take} / ${item.quantity}개</span>${btn('+', 'c-inc', id, '', 'aria-label="하나 늘리기"')}
+      </div>${btn('목록에서 빼기', 'c-unpick', id, 'c-unpick')}
+    </div>
+  </li>`;
+}
+function cDone(s) {
+  const summary = s.summary || { lines: [], remaining: 0 };
+  return `<div class="c-main"><section class="c-receipt" role="status">
+      <h1 class="c-title" tabindex="-1" data-key="c-done">기록했어요</h1>
+      <ul>${summary.lines.map(line => `<li><span class="c-receipt-name">${esc(line.name)} ${line.take}개 꺼냄</span><span>${line.left ? `남은 ${line.left}개` : '기록 지움'}</span></li>`).join('')}</ul>
+      ${summary.remaining ? `<p class="c-lede">체크하지 않은 ${summary.remaining}개는 목록에 남겨 뒀어요.</p>` : ''}
+    </section>
+    <div class="c-row">${summary.remaining ? btn('남은 목록 보기', 'c-open-slip') : ''}${btn('새 목록 만들기', 'c-new-list', '', summary.remaining ? 'btn btn--ghost' : 'btn')}</div></div>`;
+}
+function commitC(s, db, key = newKey()) {
+  if (s.busy) return;
+  const ids = Object.keys(s.checked).filter(id => s.checked[id] && s.picked[id] && db.item(id));
+  const changes = ids.map(id => ({ id, take: s.picked[id] }));
+  const lines = ids.map(id => { const item = db.item(id); return { name: item.name, take: s.picked[id], left: item.quantity - s.picked[id] }; });
+  mutate(s, () => db.saveBatch(changes, key), () => {
+    ids.forEach(id => { delete s.picked[id]; delete s.checked[id]; });
+    s.summary = { lines, remaining: Object.keys(s.picked).length };
+    s.step = 'done'; focusNext = 'c-done';
+    announce(`${lines.length}개를 기록했어요`);
+  }, () => commitC(s, db, key));
+}
+const C_ACTIONS = {
+  'c-reload': loadC,
+  'c-find': (s, db) => {
+    const q = s.draft.trim();
+    s.newItem = null; s.savedNote = '';
+    if (!q) { s.query = ''; s.phase = 'idle'; return render(); }
+    runSearch(s, db, q);
+  },
+  'c-research': (s, db) => runSearch(s, db, s.query),
+  'c-clear': s => { Object.assign(s, { query: '', draft: '', phase: 'idle', results: [], newItem: null, notice: null }); focusNext = 'c-q'; render(); },
+  'c-toggle': (s, db, id) => {
+    if (s.picked[id]) { delete s.picked[id]; delete s.checked[id]; announce(`${db.item(id)?.name ?? ''} 목록에서 뺐어요`); }
+    else { s.picked[id] = 1; announce(`${db.item(id)?.name ?? ''} 목록에 담았어요`); }
+    s.savedNote = ''; render();
+  },
+  'c-scan-open': s => { s.scanOpen = !s.scanOpen; s.scanAdded = null; render(); },
+  'c-scan': (s, db, raw) => { s.scanAdded = null; scanLabel(s, db, raw, result => {
+    if (result.state !== 'private') return;
+    const ids = itemsInSubtree(db, result.storage);
+    let added = 0;
+    ids.forEach(id => { if (!s.picked[id]) { s.picked[id] = 1; added += 1; } });
+    s.scanAdded = { name: db.unit(result.storage)?.name ?? '수납', count: added };
+  }); },
+  'c-open-slip': s => { s.step = 'slip'; s.notice = null; focusNext = 'c-slip'; render(); },
+  'c-collect': s => { s.step = 'collect'; s.notice = null; render(); },
+  'c-check': (s, db, id) => { s.checked[id] = !s.checked[id]; if (s.notice?.kind !== 'error') s.notice = null; render(); },
+  'c-dec': (s, db, id) => { s.picked[id] = Math.max(1, s.picked[id] - 1); s.notice = null; render(); },
+  'c-inc': (s, db, id) => { s.picked[id] = Math.min(db.item(id)?.quantity ?? 1, s.picked[id] + 1); s.notice = null; render(); },
+  'c-unpick': (s, db, id) => { delete s.picked[id]; delete s.checked[id]; s.notice = null; render(); },
+  'c-commit': (s, db) => {
+    if (s.busy) return;
+    const ids = Object.keys(s.checked).filter(id => s.checked[id] && s.picked[id] && db.item(id));
+    if (!ids.length) { s.notice = { kind: 'invalid', msg: '꺼낸 물건에 체크해 주세요. 체크한 줄만 기록해요.' }; focusNext = 'notice'; return render(); }
+    const removals = ids.filter(id => s.picked[id] >= db.item(id).quantity);
+    if (removals.length) { s.notice = { kind: 'risk', ids: removals }; focusNext = 'risk'; return render(); }
+    commitC(s, db);
+  },
+  'c-commit-confirm': (s, db) => commitC(s, db),
+  'c-keep': (s, db) => {
+    (s.notice?.ids || []).forEach(id => { const item = db.item(id); if (!item) return; if (item.quantity > 1) s.picked[id] = item.quantity - 1; else delete s.checked[id]; });
+    s.notice = null; render();
+  },
+  'c-retry': s => s.retry?.(),
+  'c-open-new': (s, db, name) => { s.newItem = { name, quantity: '1', storageId: '' }; s.notice = null; focusNext = 'c-new-name'; render(); },
+  'c-create': (s, db) => createItem(s, db, s.newItem, last => {
+    Object.assign(s, { newItem: null, query: '', draft: '', phase: 'idle', results: [], savedNote: `${last.name} ${last.count}개를 기록했어요` });
+  }),
+  'c-cancel-new': s => { s.newItem = null; s.notice = null; render(); },
+  'c-new-list': s => { Object.assign(s, { picked: {}, checked: {}, summary: null, step: 'collect', notice: null }); render(); },
+};
+
+/* =====================================================================
+ * 8. 갤러리 — 시안별 컴포넌트, 공통 상태, 기능별 예외 상태
+ * ===================================================================== */
+const RENDER = { a: renderA, b: renderB, c: renderC };
+const ACTIONS = { ...A_ACTIONS, ...B_ACTIONS, ...C_ACTIONS };
+const INIT = { a: initA, b: initB, c: initC };
+const scanResult = state => ({ phase: 'done', result: { state } });
+const publicResult = () => ({ phase: 'done', result: { state: 'public', name: '현관 신발장', items: [{ name: '건전지', quantity: 8 }, { name: '손전등', quantity: 1 }], photo: null } });
+const err = code => ({ msg: errorMessage(new Error(code)), kind: classify(new Error(code)) });
+const invalidOf = (input, field) => { try { parseItemInput(input); } catch (error) { return { kind: 'invalid', msg: errorMessage(error), field }; } return null; };
+const blankInput = { name: '   ', storage_unit_id: ID.entrance, quantity: 1, category: '', tags: [], memo: '', purchase_date: null, expiration_date: null };
+
+const COMMON_STORIES = [
+  ['loading', '상태', '로딩'], ['empty', '상태', '빈 결과'], ['error', '상태', '오류'], ['saved', '상태', '저장 완료'],
+  ['invalid', '예외', '검증 오류'], ['forbidden', '예외', '권한 없음 (보기 전용)'], ['limit', '예외', '물건 한도 초과'],
+  ['risk', '예외', '삭제 위험 확인'], ['expired', '예외', '유통기한 지남 감지'], ['login', '예외', '로그인 필요'],
+  ['label-revoked', '예외', 'QR 사용 중지'], ['label-login', '예외', 'QR 구성원 전용'], ['label-public', '예외', 'QR 공개 범위만 보기'], ['label-rate', '예외', 'QR 요청 제한'],
+];
+
+const sampleLedger = db => [
+  { kind: 'take', itemId: ID.charger, name: '충전기', count: 1, left: 1, path: db.path(db.item(ID.charger)), at: Date.parse('2026-12-15T00:12:00Z'), fresh: false },
+  { kind: 'put', itemId: ID.battery, name: '보조배터리', count: 1, left: 2, path: db.path(db.item(ID.battery)), at: Date.parse('2026-12-15T01:40:00Z'), fresh: false },
+];
+const FIXTURES = {
+  a: {
+    loading: () => ({ phase: 'loading', query: '여권', draft: '여권' }),
+    empty: () => ({ phase: 'empty', query: '우산', draft: '우산' }),
+    error: () => ({ phase: 'error', query: '여권', draft: '여권', error: err('NETWORK_FAILED').msg, errorKind: 'error' }),
+    saved: db => ({ phase: 'saved', query: '여권', results: [ID.passport], ledger: [...sampleLedger(db),
+      { kind: 'take', itemId: ID.passport, name: '여권', count: 1, left: 1, path: db.path(db.item(ID.passport)), at: Date.parse('2026-12-15T02:05:00Z'), fresh: true }] }),
+    invalid: () => ({ draft: '여권 0 꺼냄', notice: { kind: 'invalid', source: 'cmd', msg: '개수는 1 이상의 정수로 적어 주세요. 예: 여권 1 꺼냄' } }),
+    forbidden: () => ({ phase: 'results', query: '여권', results: [ID.passport], notice: { kind: 'forbidden', msg: err('FORBIDDEN').msg }, viewAs: 'viewer' }),
+    limit: () => ({ newItem: { name: '우산', quantity: '2', storageId: ID.entrance }, notice: { kind: 'limit', msg: errorMessage(new Error('LIMIT_EXCEEDED:max_items')) } }),
+    risk: () => ({ phase: 'results', query: '여권', draft: '여권 다 씀', results: [ID.passport], notice: { kind: 'risk', itemId: ID.passport } }),
+    expired: () => ({ phase: 'results', query: '약', results: [ID.medicine] }),
+    login: () => ({ phase: 'error', query: '여권', error: err('LOGIN_REQUIRED').msg, errorKind: 'login', viewAs: 'anonymous' }),
+    'label-revoked': () => ({ draft: 'https://organize-mate.example/q/' + TOKENS.old, scan: scanResult('revoked') }),
+    'label-login': () => ({ draft: 'https://organize-mate.example/q/' + TOKENS.blank, scan: scanResult('login'), viewAs: 'anonymous' }),
+    'label-public': () => ({ draft: 'https://organize-mate.example/q/' + TOKENS.entrance, scan: publicResult(), viewAs: 'anonymous' }),
+    'label-rate': () => ({ draft: 'https://organize-mate.example/q/' + TOKENS.bedroom, scan: scanResult('rate') }),
+  },
+  b: {
+    loading: () => ({ phase: 'loading', query: '여권', draft: '여권' }),
+    empty: () => ({ phase: 'empty', query: '우산', draft: '우산' }),
+    error: () => ({ phase: 'error', query: '여권', draft: '여권', error: err('NETWORK_FAILED').msg, errorKind: 'error' }),
+    saved: db => ({ step: 'done', last: { kind: 'take', name: '여권', count: 1, left: 1, path: db.path(db.item(ID.passport)) } }),
+    invalid: () => ({ newItem: { name: '   ', quantity: '1', storageId: ID.entrance }, phase: 'empty', query: '우산', notice: invalidOf(blankInput, 'name') }),
+    forbidden: () => ({ step: 'arrive', target: ID.passport, sign: 4, notice: { kind: 'forbidden', msg: err('FORBIDDEN').msg }, viewAs: 'viewer' }),
+    limit: () => ({ newItem: { name: '우산', quantity: '2', storageId: ID.entrance }, phase: 'empty', query: '우산', notice: { kind: 'limit', msg: errorMessage(new Error('LIMIT_EXCEEDED:max_items')) } }),
+    risk: () => ({ step: 'arrive', target: ID.passport, sign: 4, take: 2, notice: { kind: 'risk', itemId: ID.passport } }),
+    expired: () => ({ step: 'arrive', target: ID.medicine, sign: 3 }),
+    login: () => ({ phase: 'error', query: '여권', draft: '여권', error: err('LOGIN_REQUIRED').msg, errorKind: 'login', viewAs: 'anonymous' }),
+    'label-revoked': () => ({ step: 'route', target: ID.passport, sign: 2, scanOpen: true, scan: scanResult('revoked') }),
+    'label-login': () => ({ scanOpen: true, scan: scanResult('login'), viewAs: 'anonymous' }),
+    'label-public': () => ({ scanOpen: true, scan: publicResult(), viewAs: 'anonymous' }),
+    'label-rate': () => ({ step: 'route', target: ID.passport, sign: 1, scanOpen: true, scan: scanResult('rate') }),
+  },
+  c: {
+    loading: () => ({ loaded: false }),
+    empty: () => ({ loaded: true, phase: 'empty', query: '우산', draft: '우산' }),
+    error: () => ({ loaded: true, step: 'slip', picked: { [ID.passport]: 1, [ID.charger]: 1 }, checked: { [ID.passport]: true, [ID.charger]: true }, notice: { kind: 'error', msg: err('NETWORK_FAILED').msg } }),
+    saved: () => ({ loaded: true, step: 'done', picked: { [ID.coat]: 1 }, summary: { lines: [{ name: '여권', take: 1, left: 1 }, { name: '충전기', take: 1, left: 1 }, { name: '상비약', take: 1, left: 0 }], remaining: 1 } }),
+    invalid: () => ({ loaded: true, step: 'slip', picked: { [ID.passport]: 1, [ID.battery]: 1 }, notice: { kind: 'invalid', msg: '꺼낸 물건에 체크해 주세요. 체크한 줄만 기록해요.' } }),
+    forbidden: () => ({ loaded: true, step: 'slip', picked: { [ID.passport]: 1 }, checked: { [ID.passport]: true }, notice: { kind: 'forbidden', msg: err('FORBIDDEN').msg }, viewAs: 'viewer' }),
+    limit: () => ({ loaded: true, phase: 'empty', query: '우산', newItem: { name: '우산', quantity: '2', storageId: ID.entrance }, notice: { kind: 'limit', msg: errorMessage(new Error('LIMIT_EXCEEDED:max_items')) } }),
+    risk: () => ({ loaded: true, step: 'slip', picked: { [ID.passport]: 1, [ID.medicine]: 1 }, checked: { [ID.passport]: true, [ID.medicine]: true }, notice: { kind: 'risk', ids: [ID.medicine] } }),
+    expired: () => ({ loaded: true, step: 'slip', picked: { [ID.medicine]: 1, [ID.battery]: 1 } }),
+    login: () => ({ loaded: false, loadError: err('LOGIN_REQUIRED').msg, loadErrorKind: 'login', viewAs: 'anonymous' }),
+    'label-revoked': () => ({ loaded: true, scanOpen: true, scan: scanResult('revoked') }),
+    'label-login': () => ({ loaded: true, scanOpen: true, scan: scanResult('login'), viewAs: 'anonymous' }),
+    'label-public': () => ({ loaded: true, scanOpen: true, scan: publicResult(), viewAs: 'anonymous' }),
+    'label-rate': () => ({ loaded: true, scanOpen: true, scan: scanResult('rate') }),
+  },
+};
+const COMPONENTS = {
+  a: [
+    { id: 'cmp-cmd', label: '한 줄 명령', make: () => ({ draft: '여권 1 꺼냄' }), view: s => aCommand(s), note: '이름만 적으면 조회, 개수와 동사를 붙이면 바로 기록' },
+    { id: 'cmp-acct', label: '잔고 행', make: () => ({}), view: (s, db) => `<section class="a-sheet">${aRow(s, db, ID.passport)}</section>`, note: '물건 하나 = 계좌 하나. 잔고 숫자가 가장 크다' },
+    { id: 'cmp-ledger', label: '거래 내역 표', make: db => ({ ledger: sampleLedger(db) }), view: s => aLedger(s), note: '출·입·잔고 열. 시각 순 역순' },
+    { id: 'cmp-stamp', label: '기록 인장', make: db => ({ phase: 'saved', ledger: [{ ...sampleLedger(db)[0], fresh: true }] }), view: s => aLedger(s), note: '저장 완료 시 새 줄에만 찍힌다' },
+  ],
+  b: [
+    { id: 'cmp-dest', label: '목적지 표지', make: () => ({ phase: 'results', query: '여행', results: [ID.passport, ID.charger, ID.battery] }), view: (s, db) => `<ul class="b-dests">${s.results.map(id => bDest(db, id)).join('')}</ul>`, note: '물건 이름 + 방 번호판' },
+    { id: 'cmp-post', label: '길 안내 기둥', make: () => ({ step: 'route', target: ID.passport, sign: 2 }), view: (s, db) => bRoute(s, db), note: '지난 표지는 흐리게, 지금 표지는 노랑' },
+    { id: 'cmp-scan', label: '라벨 스캔 창', make: () => ({ scanOpen: true }), view: s => bScan(s), note: '카메라 대신 시안용 라벨 목록' },
+    { id: 'cmp-arrive', label: '도착 판과 개수 조절', make: () => ({ step: 'arrive', target: ID.passport, sign: 4, scanMatch: true }), view: (s, db) => bArrive(s, db), note: '칸 이름이 화면에서 가장 크다' },
+  ],
+  c: [
+    { id: 'cmp-bar', label: '목록 띠', make: () => ({ loaded: true, picked: { [ID.passport]: 1, [ID.charger]: 1 } }), view: (s, db) => renderC(s, db).match(/<header[\s\S]*?<\/header>/)[0], note: '어디서든 담은 개수가 보인다' },
+    { id: 'cmp-chip', label: '담기 칩', make: () => ({ loaded: true, picked: { [ID.passport]: 1 } }), view: (s, db) => `<div class="c-chips">${[ID.passport, ID.charger, ID.medicine].map(id => cChip(s, db, id)).join('')}</div>`, note: '눌러서 담고, 다시 눌러 뺀다' },
+    { id: 'cmp-line', label: '목록 줄', make: () => ({ loaded: true, step: 'slip', picked: { [ID.passport]: 1, [ID.charger]: 2 }, checked: { [ID.passport]: true } }), view: (s, db) => `<section class="c-paper"><ul>${cLine(s, db, ID.passport)}${cLine(s, db, ID.charger)}</ul></section>`, note: '체크하면 형광펜이 그어진다' },
+    { id: 'cmp-receipt', label: '기록 영수증', make: () => ({ step: 'done', summary: { lines: [{ name: '여권', take: 1, left: 1 }, { name: '상비약', take: 1, left: 0 }], remaining: 0 } }), view: s => cDone(s), note: '한 번에 저장한 결과' },
+  ],
+};
+function storiesOf(c) {
+  return [
+    ...COMPONENTS[c].map(entry => ({ ...entry, group: '컴포넌트' })),
+    ...COMMON_STORIES.map(([id, group, label]) => ({ id, group, label, make: FIXTURES[c][id] })),
+  ];
+}
+
+/* =====================================================================
+ * 9. 스튜디오 — 상태 보관, 렌더, 이벤트
+ * ===================================================================== */
+const servers = { a: createServer(), b: createServer(), c: createServer() };
+const play = { a: initA(), b: initB(), c: initC() };
+const gallery = { a: null, b: null, c: null };
+let concept = 'a';
+let mode = 'play';
+let focusNext = '';
+const viewportEl = document.getElementById('viewport');
+const phone = document.getElementById('phone');
+
+function selectStory(c, id) {
+  const story = storiesOf(c).find(entry => entry.id === id) || storiesOf(c)[0];
+  const db = createServer();
+  const s = Object.assign(INIT[c](), story.make(db));
+  if (c === 'c' && s.loaded === undefined) s.loaded = true;
+  gallery[c] = { storyId: story.id, story, s, db };
+}
+function view() {
+  if (mode === 'gallery') {
+    if (!gallery[concept]) selectStory(concept);
+    return gallery[concept];
+  }
+  return { s: play[concept], db: servers[concept] };
+}
+function announce(text) { document.getElementById('live').textContent = text; }
+
+function render() {
+  const current = view();
+  const active = document.activeElement;
+  const key = viewportEl.contains(active) ? active.dataset?.key : '';
+  const caret = key && active.selectionStart != null ? active.selectionStart : null;
+  const hadFocus = viewportEl.contains(active);
+  phone.dataset.concept = concept;
+  if (mode === 'gallery' && current.story.view) {
+    viewportEl.innerHTML = `<div class="story-stage"><p class="story-note">${esc(current.story.note)}</p>${current.story.view(current.s, current.db)}</div>`;
+  } else {
+    viewportEl.innerHTML = RENDER[concept](current.s, current.db);
+  }
+  const target = (focusNext && viewportEl.querySelector(`[data-key="${focusNext}"]`)) || (key && viewportEl.querySelector(`[data-key="${key}"]`));
+  if (target) {
+    target.focus({ preventScroll: !focusNext });
+    if (caret !== null && target === viewportEl.querySelector(`[data-key="${key}"]`) && typeof target.setSelectionRange === 'function') {
+      try { target.setSelectionRange(caret, caret); } catch (error) { /* number 입력은 커서 위치를 지원하지 않는다 */ }
+    }
+  } else if (hadFocus) viewportEl.focus({ preventScroll: true });
+  focusNext = '';
+}
+
+const INTRO = {
+  a: { title: 'A 물건 통장', text: '물건마다 잔고가 있는 통장이에요. 한 줄로 적으면 잔고와 위치를 조회하고, 꺼내면 거래 내역에 출금처럼 찍혀요.',
+    flow: ['한 줄 적기: 이름만, 또는 ‘이름 개수 동사’', '잔고 행에서 위치 확인 후 꺼냄 (동사까지 적었다면 생략)', '거래 내역에 기록됨 인장'],
+    tries: ['여권', '여권 1 꺼냄', '상비약 다 씀', '우산 2 넣음', '침실', '여행'] },
+  b: { title: 'B 길 안내 표지', text: '목적지를 고르면 층, 방, 가구, 칸 표지가 하나씩 켜져요. 도착하면 라벨로 맞는 곳인지 확인하고 꺼낸 개수를 기록해요.',
+    flow: ['목적지 고르기 (검색 또는 라벨 스캔)', '표지를 하나씩 따라가기', '도착 판에서 개수 정하고 기록'],
+    tries: ['여권', '여행', '보조배터리', '우산'] },
+  c: { title: 'C 꺼낼 목록', text: '여러 물건을 한 번에 담고, 집 안을 도는 순서로 정렬된 목록에서 체크하며 꺼내요. 마지막에 한 번에 기록해요.',
+    flow: ['담기: 분류별 칩, 검색, 선반 라벨', '도는 순서대로 체크하고 개수 맞추기', '한 번에 기록하고 영수증 확인'],
+    tries: ['여행', '생활', '우산'] },
+};
+function renderIntro() {
+  const intro = INTRO[concept];
+  document.getElementById('intro').innerHTML = `<h2>${intro.title}</h2><p>${intro.text}</p>
+    <h3>흐름</h3><ol class="side-flow">${intro.flow.map(step => `<li>${esc(step)}</li>`).join('')}</ol>
+    ${mode === 'play' ? `<h3>넣어 볼 말</h3><div class="chips">${intro.tries.map(t => `<button type="button" class="side-chip" data-try="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : ''}`;
+}
+function renderStories() {
+  const box = document.getElementById('stories');
+  box.hidden = mode !== 'gallery';
+  if (mode !== 'gallery') return;
+  const currentId = view().storyId;
+  const groups = ['컴포넌트', '상태', '예외'];
+  box.innerHTML = `<h2>${INTRO[concept].title} 갤러리</h2>
+    <p>항목마다 새 가짜 서버로 시작해요. 화면 안에서 눌러도 체험 진행은 바뀌지 않아요.</p>
+    ${groups.map(group => `<div class="story-group"><h3>${group}</h3><div class="chips">
+      ${storiesOf(concept).filter(entry => entry.group === group).map(entry => `<button type="button" class="story-btn" data-story="${entry.id}" aria-pressed="${entry.id === currentId}">${esc(entry.label)}</button>`).join('')}
+    </div></div>`).join('')}`;
+}
+function renderServerFields() {
+  document.getElementById('server-fields').innerHTML = SERVER_FIELDS.map(field => `<fieldset class="server-field"><legend>${field.label}</legend><div class="chips">
+    ${field.options.map(([value, label]) => `<label><input type="radio" name="cfg-${field.key}" value="${value}" ${config[field.key] === value ? 'checked' : ''}>${label}</label>`).join('')}
+  </div></fieldset>`).join('');
+}
+function renderChrome() {
+  document.querySelectorAll('[data-concept-btn]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.conceptBtn === concept)));
+  document.querySelectorAll('[data-mode-btn]').forEach(el => el.setAttribute('aria-pressed', String(el.dataset.modeBtn === mode)));
+  document.getElementById('caption').textContent = mode === 'gallery' ? `390 × 844, 갤러리: ${view().story.label}` : '390 × 844, 체험';
+  renderIntro(); renderStories();
+}
+function setPath(target, path, value) {
+  const keys = path.split('.');
+  let node = target;
+  keys.slice(0, -1).forEach(key => { node = node[key]; });
+  if (node) node[keys[keys.length - 1]] = value;
+}
+function act(name, arg, el) {
+  const fn = ACTIONS[name];
+  if (!fn) return;
+  const { s, db } = view();
+  if (el?.getAttribute?.('aria-disabled') === 'true') return;
+  fn(s, db, arg, el);
+}
+
+viewportEl.addEventListener('click', event => {
+  const el = event.target.closest('[data-act]');
+  if (!el || !viewportEl.contains(el)) return;
+  act(el.dataset.act, el.dataset.arg, el);
+});
+viewportEl.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = event.target.dataset.submit;
+  const submitter = event.submitter;
+  if (submitter?.getAttribute('aria-disabled') === 'true') return;
+  act(name, '', event.target);
+});
+viewportEl.addEventListener('input', event => {
+  const path = event.target.dataset.bind;
+  if (!path) return;
+  const { s } = view();
+  setPath(s, path, event.target.value);
+});
+document.querySelector('.bar').addEventListener('click', event => {
+  const el = event.target.closest('button');
+  if (!el) return;
+  if (el.dataset.conceptBtn) concept = el.dataset.conceptBtn;
+  if (el.dataset.modeBtn) mode = el.dataset.modeBtn;
+  renderChrome(); render(); viewportEl.scrollTop = 0;
+});
+document.querySelector('.side').addEventListener('click', event => {
+  const story = event.target.closest('[data-story]');
+  const tryEl = event.target.closest('[data-try]');
+  if (story) { selectStory(concept, story.dataset.story); renderChrome(); render(); viewportEl.scrollTop = 0; }
+  if (tryEl) {
+    const s = play[concept];
+    s.draft = tryEl.dataset.try;
+    if (concept === 'b' && s.step !== 'search') { const seq = s.seq; Object.assign(s, initB(), { seq, draft: tryEl.dataset.try }); }
+    if (concept === 'c') { s.step = 'collect'; }
+    focusNext = { a: 'a-cmd', b: 'b-q', c: 'c-q' }[concept];
+    render();
+  }
+});
+document.getElementById('server-fields').addEventListener('change', event => {
+  const key = event.target.name?.replace('cfg-', '');
+  if (key && key in config) { config[key] = event.target.value; render(); }
+});
+document.getElementById('reset').addEventListener('click', () => {
+  if (mode === 'gallery') selectStory(concept, view().storyId);
+  else {
+    servers[concept] = createServer(); play[concept] = INIT[concept]();
+    if (concept === 'c') loadC(play.c, servers.c);
+  }
+  renderChrome(); render(); announce('이 시안을 처음 상태로 되돌렸어요');
+});
+
+renderServerFields();
+renderChrome();
+render();
+loadC(play.c, servers.c);
+</script>
+</body>
+</html>

@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>정리 메이트 high · QR 공유 스토리북</title>
+<style>
+:root {
+  --zero: 0; --full: 100%; --auto: auto;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 36px; --s7: 48px;
+  --tiny: 12px; --small: 14px; --body: 16px; --lead: 22px; --title: 32px; --hero: 46px;
+  --regular: 400; --medium: 600; --strong: 750; --lh: 1.55; --tight: 1.12; --track: -.045em;
+  --sans: system-ui, "Malgun Gothic", sans-serif;
+  --phone: 390px; --height: 844px; --studio: 890px; --aside: 290px;
+  --tap: 44px; --line: 1px; --thick: 2px; --rim: 4px; --focus: 3px;
+  --hard: 4px; --soft: 12px; --round: 24px; --pill: 999px;
+  --split: minmax(0, 1fr) minmax(0, 1fr); --aside-flex: 1 1 var(--aside);
+  --max-line: 42ch; --digits: tabular-nums;
+  --paper: #F1F1EA; --studio-ink: #252E2B; --studio-muted: #4E5D54; --studio-edge: #788579;
+  --white: #FFFFFF; --studio-accent: #305848; --focus-light: #164FDB; --focus-dark: #FFE694;
+  --frame-shadow: 0 16px 48px #252E2B29; --frame-radius: 28px;
+  --warning-base: #FFE2BB; --warning-ink: #602707; --done-base: #D8ECCC; --done-ink: #24422F;
+  --fold: polygon(0 0, 100% 0, 50% 100%); --fold-depth: 64px;
+  --envelope-height: 232px; --stamp-turn: -8deg;
+  --arch: 48px 48px 4px 4px; --stage-height: 236px;
+  --bar: 132px; --photo: 112px; --cloth-w: 66%; --cloth-h: 19px; --cloth-r: 7px 18px 18px 7px;
+  --photo-bg: #C6A994; --photo-ink: #493A33; --cloth-1: #526B6C; --cloth-2: #859489; --cloth-3: #E0C5A0;
+}
+[data-concept="a"] {
+  --base: #F8E9AA; --ink: #23334D; --surface: #FFF6D3; --accent: #263D90; --edge: #D9B660;
+  --muted: #4D5261; --on-accent: #FFFFFF; --on-edge: #23334D; --focus-ink: var(--focus-light);
+  --display: Georgia, Batang, "Nanum Myeongjo", serif; --radius: var(--hard); --shadow: 0 8px 0 #D9B660;
+}
+[data-concept="b"] {
+  --base: #E2EDD5; --ink: #213A2D; --surface: #F4F8EB; --accent: #643856; --edge: #B0C68F;
+  --muted: #455C49; --on-accent: #FFFFFF; --on-edge: #213A2D; --focus-ink: var(--focus-light);
+  --display: "Trebuchet MS", "Malgun Gothic", sans-serif; --radius: var(--soft); --shadow: inset 0 -4px 0 #B0C68F;
+}
+[data-concept="c"] {
+  --base: #2A214A; --ink: #FFF1F9; --surface: #3C2E62; --accent: #FFAFD6; --edge: #C9B9ED;
+  --muted: #E2D2F4; --on-accent: #2A214A; --on-edge: #2A214A; --focus-ink: var(--focus-dark);
+  --display: "Palatino Linotype", Batang, "Nanum Myeongjo", serif; --radius: var(--round); --shadow: 0 14px 30px #100C2380;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: var(--zero); background: var(--paper); color: var(--studio-ink); font: var(--regular) var(--body)/var(--lh) var(--sans); }
+:where(h1,h2,h3,p,figure,dl,dd) { margin: var(--zero); }
+:where(button,input,select) { color: inherit; font: inherit; min-block-size: var(--tap); }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+:where(button,input,select,a,[tabindex]):focus-visible { outline: var(--focus) solid var(--focus-ink, var(--focus-light)); outline-offset: var(--focus); }
+.studio { max-inline-size: var(--studio); margin-inline: var(--auto); padding: var(--s5) var(--s4); display: flex; flex-wrap: wrap; gap: var(--s5); align-items: start; justify-content: center; }
+.toolbar, .row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.toolbar { inline-size: var(--full); justify-content: space-between; padding-block-end: var(--s3); border-block-end: var(--line) solid var(--studio-edge); }
+.toolbar button, .studio-control {
+  background: var(--white); color: var(--studio-ink); border: var(--line) solid var(--studio-edge); border-radius: var(--soft); padding: var(--s2) var(--s3);
+}
+.toolbar button[aria-pressed="true"] { background: var(--studio-accent); color: var(--white); border-color: var(--studio-accent); }
+.studio-aside { flex: var(--aside-flex); max-inline-size: var(--full); min-inline-size: var(--zero); display: grid; gap: var(--s4); }
+.studio-aside h1 { font-size: var(--title); line-height: var(--tight); letter-spacing: var(--track); }
+.studio-aside p { max-inline-size: var(--max-line); color: var(--studio-muted); }
+.version { justify-self: start; border: var(--line) solid var(--studio-edge); padding: var(--s1) var(--s2); font-size: var(--tiny); border-radius: var(--hard); }
+.gallery-controls { display: grid; gap: var(--s3); border-block-start: var(--line) solid var(--studio-edge); padding-block-start: var(--s3); }
+.gallery-controls label { display: flex; align-items: center; gap: var(--s2); }
+.gallery-controls select { inline-size: var(--full); }
+.device { inline-size: min(var(--full), var(--phone)); block-size: var(--height); overflow: auto; background: var(--base); color: var(--ink); border: var(--rim) solid var(--studio-ink); border-radius: var(--frame-radius); box-shadow: var(--frame-shadow); }
+.product { min-block-size: var(--full); padding: var(--s5) var(--s4); overflow-wrap: anywhere; }
+.stack { display: grid; align-content: start; gap: var(--s3); }
+.spaced { gap: var(--s5); }
+.pair { display: grid; grid-template-columns: var(--split); gap: var(--s2); }
+h2, h3 { font-family: var(--display, var(--sans)); line-height: var(--tight); letter-spacing: var(--track); }
+h2 { font-size: var(--title); }
+h3 { font-size: var(--lead); }
+.hint { color: var(--muted); font-size: var(--small); }
+.minor { font-size: var(--tiny); }
+strong { font-weight: var(--strong); }
+.action, .plain, .choice { padding: var(--s2) var(--s3); font-weight: var(--medium); }
+.action, .choice { border: var(--line) solid var(--accent); border-radius: var(--radius); }
+.action { background: var(--accent); color: var(--on-accent); }
+.plain { background: transparent; color: inherit; border: var(--zero); text-decoration: underline; text-underline-offset: var(--s1); text-align: start; }
+.choice { background: var(--surface); color: var(--ink); text-align: start; }
+.choice[aria-pressed="true"] { background: var(--edge); color: var(--on-edge); border-color: var(--ink); }
+.token-form label { display: block; font-weight: var(--medium); }
+.token-form input { inline-size: var(--full); min-inline-size: var(--zero); padding-inline: var(--s3); border: var(--line) solid var(--accent); border-radius: var(--radius); color: var(--ink); background: var(--surface); }
+.notice { text-align: start; padding: var(--s3); border-inline-start: var(--thick) solid currentColor; background: var(--surface); }
+.notice.warn { color: var(--warning-ink); background: var(--warning-base); }
+.notice.done { color: var(--done-ink); background: var(--done-base); }
+.summary { display: grid; gap: var(--s2); }
+.inventory { display: grid; gap: var(--s1); }
+.inventory div { display: flex; justify-content: space-between; gap: var(--s2); border-block-end: var(--line) solid var(--edge); font-variant-numeric: var(--digits); }
+.photo { background: var(--photo-bg); color: var(--photo-ink); border-radius: var(--hard); padding: var(--s2); }
+.textiles { min-block-size: var(--photo); display: grid; align-content: center; justify-items: center; gap: var(--s1); }
+.textiles span { inline-size: var(--cloth-w); block-size: var(--cloth-h); border-radius: var(--cloth-r); background: var(--cloth); }
+.textiles span:first-child { --cloth: var(--cloth-1); }
+.textiles span:nth-child(2) { --cloth: var(--cloth-2); }
+.textiles span:last-child { --cloth: var(--cloth-3); }
+.envelope { position: relative; isolation: isolate; display: grid; align-content: end; min-block-size: var(--envelope-height); padding: var(--s5); background: var(--surface); box-shadow: var(--shadow); border: var(--line) solid var(--edge); }
+.envelope::before { content: ""; position: absolute; inset: var(--zero) var(--zero) auto; block-size: var(--fold-depth); background: var(--edge); clip-path: var(--fold); }
+.envelope h2 { font-size: var(--hero); }
+.mark { justify-self: end; border: var(--thick) solid var(--accent); transform: rotate(var(--stamp-turn)); color: var(--accent); padding: var(--s1) var(--s2); font-weight: var(--strong); }
+.letter { background: var(--surface); border-block-start: var(--thick) dashed var(--edge); padding: var(--s4); box-shadow: var(--shadow); }
+.packing-line { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); min-block-size: var(--tap); border-block-end: var(--line) dashed var(--edge); }
+.packing-line input { inline-size: var(--s5); min-block-size: var(--zero); block-size: var(--s5); accent-color: var(--accent); }
+.a-lid { border-block-end: var(--line) solid var(--edge); padding-block-end: var(--s2); }
+.b { text-align: center; }
+.b .row { justify-content: center; }
+.b-header h2 { font-size: var(--hero); }
+.shutters { padding: var(--s2); display: grid; gap: var(--s2); background: var(--ink); border-radius: var(--soft); }
+.shutter { display: grid; justify-items: center; align-content: center; gap: var(--s2); padding: var(--s3); min-block-size: var(--bar); background: var(--surface); color: var(--ink); border-radius: var(--hard); box-shadow: var(--shadow); }
+.shutter .choice { border-radius: var(--pill); text-align: center; font-size: var(--small); }
+.shutter.closed { background: var(--edge); }
+.shutter.name-window { min-block-size: var(--tap); }
+.b-bench { border-block: var(--thick) solid var(--ink); padding: var(--s3); background: var(--surface); }
+.c .stage {
+  min-block-size: var(--stage-height); padding: var(--s6) var(--s4) var(--s4);
+  background: var(--surface); border: var(--line) solid var(--edge); border-radius: var(--arch);
+  text-align: center; box-shadow: var(--shadow);
+}
+.c .inventory, .c .summary .hint { text-align: start; }
+.c-bar { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: var(--s2); border-block-end: var(--line) solid var(--edge); }
+.c-bar .plain { color: var(--accent); }
+.c-console { border-inline-start: var(--thick) solid var(--accent); padding-inline-start: var(--s3); }
+.c-console .choice { border-radius: var(--pill); text-align: center; }
+.channel { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); border-block-end: var(--line) solid var(--edge); padding-block-end: var(--s2); }
+.gallery-view { min-block-size: var(--full); }
+</style>
+</head>
+<body>
+<main class="studio">
+  <nav class="toolbar" aria-label="스토리북 전환">
+    <div class="row" role="group" aria-label="시안">
+      <button type="button" data-concept-choice="a" aria-controls="device">A 봉투</button>
+      <button type="button" data-concept-choice="b" aria-controls="device">B 겹창</button>
+      <button type="button" data-concept-choice="c" aria-controls="device">C 객석</button>
+    </div>
+    <div class="row" role="group" aria-label="보기">
+      <button type="button" data-mode="play" aria-controls="device">체험</button>
+      <button type="button" data-mode="gallery" aria-controls="device">갤러리</button>
+    </div>
+  </nav>
+  <aside class="studio-aside">
+    <span class="version">high</span>
+    <h1>수납 QR을<br>건네기 전에</h1>
+    <p>담요함의 물건 목록만 공개해 보세요. 손님이 보는 내용을 확인한 뒤, 같은 링크의 공개를 닫을 수 있습니다.</p>
+    <p class="minor">세 시안의 체험은 각자 저장됩니다. 이 파일을 다시 열면 가상 기록이 초기화됩니다.</p>
+    <section class="gallery-controls" id="gallery-tools" hidden aria-label="갤러리 조작">
+      <label for="story">미리보기</label>
+      <select class="studio-control" id="story" aria-controls="device"></select>
+      <label for="session">체험에 적용할 가상 세션</label>
+      <select class="studio-control" id="session">
+        <option value="owner">소유자 · 확인 이메일</option>
+        <option value="editor">편집자 · 확인 이메일</option>
+        <option value="anonymous">소유자 · 익명</option>
+        <option value="viewer">열람자</option>
+        <option value="outsider">비구성원</option>
+        <option value="guest">로그인하지 않음</option>
+      </select>
+      <label><input id="slow" type="checkbox">응답 지연 (2초)</label>
+      <label><input id="fail" type="checkbox">다음 서버 요청 실패</label>
+      <label><input id="limit" type="checkbox">게스트 조회 한도 도달</label>
+      <p class="minor">토글은 현재 시안의 체험에 적용됩니다. 미리보기는 가상 기록을 바꾸지 않습니다.</p>
+    </section>
+  </aside>
+  <section class="device" id="device" data-concept="a" tabindex="0" aria-label="390 × 844 폰 프레임"></section>
+</main>
+<script>
+"use strict";
+
+const homeId = "c01e257d-7357-430b-b096-11e385c062e0";
+const ownerId = "960e3cd8-4726-491d-8637-e5344bc01870";
+const floorId = "36a46711-1560-4be8-be99-ef37653308bd";
+const roomId = "78f7930c-979a-49bc-9b8a-627daefd296f";
+const cabinetId = "d41e3a67-881e-4dc0-aab6-49a5065eac98";
+const shelfId = "b3f96986-a096-4f3e-9d29-330f78d30fc9";
+const emptyId = "d6319bdf-e3a7-4194-976c-d4a69ed28994";
+const photoId = "dbb9119d-7c27-4b35-b82f-955fb37f9b76";
+const initialLabelId = "3398893c-862a-48cb-a945-14be5234cb2a";
+const emptyLabelId = "5289b95d-41ec-4b5e-972f-70c90d3d4a44";
+const stampDate = "2026-12-16T09:00:00.000Z";
+const initialToken = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA";
+const emptyToken = "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB";
+const unknownToken = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC";
+const home = { id: homeId, owner_id: ownerId, name: "연희집", home_type: "apartment", role: "owner" };
+const geometry = { x: 0, y: 0, w: 160, h: 100, rotation: 0 };
+const homeData = {
+  floors: [{ id: floorId, home_id: homeId, name: "1층", floor_number: 1, sort_order: 0, version: 0, viewport: { x: 0, y: 0, zoom: 1 } }],
+  rooms: [{ id: roomId, home_id: homeId, floor_id: floorId, name: "거실", room_type: "room", geometry, color: "#DBE2D5" }],
+  storage: [
+    { id: cabinetId, home_id: homeId, room_id: roomId, parent_id: null, name: "담요함", storage_type: "cabinet", geometry, region: null, photo_id: photoId, memo: "거실 책장 옆", sort_order: 0, updated_at: stampDate },
+    { id: shelfId, home_id: homeId, room_id: roomId, parent_id: cabinetId, name: "윗칸", storage_type: "compartment", geometry: null, region: { x: 0, y: 0, w: 1, h: 0.5 }, photo_id: null, memo: "", sort_order: 1, updated_at: stampDate },
+    { id: emptyId, home_id: homeId, room_id: roomId, parent_id: null, name: "빈 소품함", storage_type: "cabinet", geometry: null, region: null, photo_id: null, memo: "", sort_order: 2, updated_at: stampDate }
+  ],
+  items: [
+    { id: "c9b16a5a-f40f-4dac-a746-65b6ee29dec5", home_id: homeId, storage_unit_id: shelfId, name: "겨울 담요", quantity: 2, category: "침구", tags: ["겨울"], memo: "보온용", photo_id: null, purchase_date: null, expiration_date: null },
+    { id: "be7865f2-7e32-4085-a88d-b634c35cf86f", home_id: homeId, storage_unit_id: cabinetId, name: "손님 이불", quantity: 1, category: "침구", tags: ["손님"], memo: "예약 손님용", photo_id: null, purchase_date: null, expiration_date: null }
+  ],
+  photos: [{ id: photoId, object_path: `homes/${homeId}/${photoId}.webp`, width: 360, height: 180, project_id: null, kind: "storage" }]
+};
+const memberRows = [
+  { home_id: homeId, user_id: "033e6b54-81dc-4d6e-b9a7-92539ea816f5", role: "editor" },
+  { home_id: homeId, user_id: "903e29ab-02b9-465b-b44f-f48fd0c3740a", role: "viewer" }
+];
+const account = (id, confirmed = true, anonymous = false) => ({ id, email_confirmed_at: confirmed ? stampDate : null, is_anonymous: anonymous });
+const actors = {
+  owner: account(ownerId),
+  editor: account(memberRows[0].user_id),
+  anonymous: account(ownerId, false, true),
+  viewer: account(memberRows[1].user_id),
+  outsider: account("b78589f0-db8d-4a77-a5d5-04e1aa91448f"),
+  guest: null
+};
+const publicLookupQuota = 45;
+
+// src/lib/public-access.ts: validToken; supabase/migrations/202612100003_labels_and_invitations.sql: token_hash.
+const validToken = /^[A-Za-z0-9_-]{43}$/;
+async function tokenHash(token) {
+  if (!validToken.test(token)) throw new Error("INVALID_TOKEN");
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(bytes), byte => byte.toString(16).padStart(2, "0")).join("");
+}
+// src/lib/tokens.ts: newToken.
+async function newToken() {
+  const raw = crypto.getRandomValues(new Uint8Array(32));
+  const token = btoa(String.fromCharCode(...raw)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+  return { token, hash: await tokenHash(token) };
+}
+function uuid() {
+  return crypto.randomUUID();
+}
+
+// supabase/migrations/202612100001_foundation.sql: home_role.
+function homeRole(target, actor) {
+  if (target !== home.id || !actor) return null;
+  if (home.owner_id === actor.id) return "owner";
+  return memberRows.find(member => member.home_id === target && member.user_id === actor.id)?.role ?? null;
+}
+// supabase/migrations/202612100003_labels_and_invitations.sql: has_linked_email.
+function hasLinkedEmail(actor) {
+  return !!actor?.email_confirmed_at && !actor.is_anonymous;
+}
+function editable(target, actor) {
+  return ["owner", "editor"].includes(homeRole(target, actor));
+}
+// supabase/migrations/202612100003_labels_and_invitations.sql: allow_public_request.
+// One simulated client key per independent server, using the current minute.
+function allowPublicRequest(server, minute = Math.floor(Date.now() / 60000)) {
+  for (const key of server.requests.keys()) if (key < minute - 5) server.requests.delete(key);
+  const previous = server.requests.get(minute) ?? 0;
+  const count = (server.controls.limit ? Math.max(previous, publicLookupQuota) : previous) + 1;
+  server.requests.set(minute, count);
+  return count <= publicLookupQuota;
+}
+// supabase/migrations/202612100003_labels_and_invitations.sql: resolve_label (public projection).
+function publicContents(label) {
+  const unit = homeData.storage.find(storage => storage.id === label.storage_unit_id);
+  const ids = new Set([unit.id]);
+  const descendants = [unit.id];
+  for (const id of descendants) {
+    for (const storage of homeData.storage) {
+      if (storage.parent_id === id && !ids.has(storage.id)) {
+        ids.add(storage.id);
+        descendants.push(storage.id);
+      }
+    }
+  }
+  const photo = homeData.photos.find(row => row.id === unit.photo_id && row.object_path.startsWith(`homes/${label.home_id}/`));
+  return {
+    state: "public",
+    name: unit.name,
+    items: label.public_scope.items === true ? homeData.items.filter(item => ids.has(item.storage_unit_id))
+      .sort((a, b) => a.name.localeCompare(b.name, "ko")).map(({ name, quantity }) => ({ name, quantity })) : null,
+    photo: label.public_scope.photo === true ? photo?.object_path ?? null : null
+  };
+}
+// supabase/migrations/202612100003_labels_and_invitations.sql: resolve_label; src/lib/public-access.ts: validToken.
+async function resolveLabel(server, token, actor) {
+  if (!validToken.test(token)) return { state: "missing" };
+  if (!allowPublicRequest(server)) return { state: "limited" };
+  const hash = await tokenHash(token);
+  const label = server.labels.find(row => row.token_hash === hash);
+  if (!label) return { state: "missing" };
+  if (label.status === "revoked") return { state: "revoked" };
+  if (label.status === "unassigned") return { state: actor ? "unassigned" : "login" };
+  if (homeRole(label.home_id, actor)) return { state: "private", storage: label.storage_unit_id, home: label.home_id };
+  return label.is_public ? publicContents(label) : { state: "login" };
+}
+const newScope = () => ({ items: false, photo: false });
+function labelRow(id, hash, unit, name, published = false, scope = newScope(), batch = null) {
+  return { id, token_hash: hash, home_id: home.id, storage_unit_id: unit, batch_id: batch,
+    status: "linked", is_public: published, public_scope: scope, label_name: name, revoked_at: null,
+    created_at: stampDate };
+}
+// supabase/migrations/202612100003_labels_and_invitations.sql: change_label.
+// supabase/migrations/202612100001_foundation.sql: set_home_from_parent clears home_id on unlink.
+function changeLabel(server, id, actor, operation, scope, replacement) {
+  const label = server.labels.find(row => row.id === id);
+  if (!editable(label?.home_id, actor)) throw new Error("FORBIDDEN");
+  if (label.status !== "linked") throw new Error("INVALID_LABEL");
+  if (operation === "public") {
+    if (!hasLinkedEmail(actor)) throw new Error("EMAIL_REQUIRED");
+    label.is_public = true;
+    label.public_scope = { ...scope };
+  } else if (operation === "private") {
+    label.is_public = false;
+  } else if (operation === "unlink") {
+    Object.assign(label, { status: "unassigned", is_public: false, revoked_at: null, storage_unit_id: null, home_id: null });
+  } else if (operation === "reissue") {
+    if (!replacement || server.labels.some(row => row.token_hash === replacement.hash)) throw new Error("INVALID_LABEL");
+    const now = new Date().toISOString();
+    const next = labelRow(uuid(), replacement.hash, label.storage_unit_id, label.label_name, false, newScope(), label.batch_id);
+    next.created_at = now;
+    Object.assign(label, { status: "revoked", is_public: false, revoked_at: now });
+    server.labels.push(next);
+    return next.id;
+  } else {
+    throw new Error("INVALID_LABEL");
+  }
+  return id;
+}
+// supabase/migrations/202612100003_labels_and_invitations.sql: link_label.
+async function linkLabel(server, token, actor, storageId) {
+  const unit = homeData.storage.find(row => row.id === storageId);
+  if (!editable(unit?.home_id, actor)) throw new Error("FORBIDDEN");
+  const hash = await tokenHash(token);
+  const label = server.labels.find(row => row.token_hash === hash && row.status === "unassigned");
+  if (!label) throw new Error("INVALID_LABEL");
+  Object.assign(label, { home_id: unit.home_id, storage_unit_id: unit.id, status: "linked", label_name: unit.name });
+  return label.id;
+}
+
+const names = { a: "봉투", b: "겹창", c: "객석" };
+const startingPage = { a: "cover", b: "bench", c: "audience" };
+const operations = {
+  public: ["공개 범위 저장", "링크를 아는 외부 사람에게 수납 이름과 선택한 내용이 보여요."],
+  private: ["비공개로 전환", "같은 링크를 유지하면서 집 구성원 외에는 볼 수 없게 해요."],
+  reissue: ["새 토큰 발급", "기존 토큰은 즉시 폐기되고 새 라벨은 비공개로 시작해요."],
+  unlink: ["연결 해제", "토큰은 남지만 담요함 연결이 사라져요."],
+  link: ["담요함에 다시 연결", "현재 토큰을 담요함에 비공개로 연결해요."]
+};
+const statusText = {
+  loading: ["처리 중", "응답을 기다리고 있어요."],
+  missing: ["연결된 라벨이 없어요", "주소를 다시 확인하거나 현재 라벨 토큰을 사용하세요."],
+  failed: ["요청을 마치지 못했어요", "같은 작업을 다시 시도할 수 있어요."],
+  saved: ["저장 완료", "실제 링크를 조회해 변경 후 보이는 내용을 확인할 수 있어요."],
+  invalid: ["토큰 형식을 확인하세요", "영문·숫자·밑줄·하이픈으로 된 43자 토큰이 필요해요."],
+  forbidden: ["변경할 권한이 없어요", "집 소유자 또는 편집자가 변경할 수 있어요."],
+  email: ["이메일 확인이 필요해요", "이메일 확인을 마친 계정으로 공개할 수 있어요."],
+  login: ["외부에서 볼 수 없어요", "집 구성원으로 로그인하거나 소유자에게 공개 여부를 확인하세요."],
+  private: ["집 구성원용 수납", "승인된 구성원에게는 내부 수납을 여는 응답이 전달돼요."],
+  revoked: ["폐기된 라벨이에요", "발급자에게 새 라벨을 요청하세요."],
+  unassigned: ["수납에 연결되지 않았어요", "소유자나 편집자는 이 토큰을 다시 연결할 수 있어요."],
+  limited: ["이번 분의 조회 한도에 도달했어요", "다음 분에 다시 시도해 주세요."],
+  label: ["현재 상태에선 변경할 수 없어요", "다른 상태로 바뀐 라벨인지 확인하세요."]
+};
+const errorKeys = { FORBIDDEN: "forbidden", EMAIL_REQUIRED: "email", INVALID_TOKEN: "invalid", INVALID_LABEL: "label" };
+const componentNames = {
+  a: ["접힌 봉투", "공개할 내용물", "봉인 전 펼쳐보기"],
+  b: ["이름이 있는 창", "목록과 사진 창", "변경 검토 띠"],
+  c: ["게스트 무대", "조정실의 선택부", "관람 공개 확인"]
+};
+const statusOptions = {
+  loading: "로딩", missing: "빈 결과", failed: "오류", saved: "저장 완료",
+  invalid: "토큰 검증 오류", risk: "노출 위험 확인", forbidden: "권한 없음",
+  email: "이메일 확인 필요", login: "비공개 게스트", revoked: "폐기된 토큰",
+  unassigned: "미연결 라벨", limited: "조회 한도", "empty-public": "공개 목록이 비어 있음",
+  private: "구성원 응답", label: "라벨 상태 오류"
+};
+
+const device = document.querySelector("#device");
+const galleryTools = document.querySelector("#gallery-tools");
+const storyControl = document.querySelector("#story");
+const sessionControl = document.querySelector("#session");
+const slowControl = document.querySelector("#slow");
+const failControl = document.querySelector("#fail");
+const limitControl = document.querySelector("#limit");
+const runs = {};
+let concept = "a";
+let mode = "play";
+let ready = false;
+
+async function createRun(key) {
+  const [hash, emptyHash] = await Promise.all([tokenHash(initialToken), tokenHash(emptyToken)]);
+  const server = {
+    labels: [labelRow(initialLabelId, hash, cabinetId, "담요함"),
+      labelRow(emptyLabelId, emptyHash, emptyId, "빈 소품함", true, { items: true, photo: false })],
+    controls: { session: "owner", slow: false, fail: false, limit: false },
+    requests: new Map()
+  };
+  return {
+    key, server, labelId: initialLabelId, raw: initialToken, previous: "", input: initialToken,
+    draft: { published: false, ...newScope() }, page: startingPage[key],
+    reviewer: "guest", result: null, reviewedInput: "", pending: "", saved: "",
+    issue: "", busy: false, top: 0, selectedStory: "component-0"
+  };
+}
+function currentLabel(run) {
+  return run.server.labels.find(row => row.id === run.labelId);
+}
+function labelState(run) {
+  const row = currentLabel(run);
+  if (row.status === "unassigned") return "연결 안 됨";
+  return row.is_public ? "외부 공개 중" : "비공개";
+}
+function escape(value) {
+  const html = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value).replace(/[&<>"']/g, ch => html[ch]);
+}
+function button(text, action, value = "", css = "plain", pressed, label) {
+  return `<button type="button" class="${css}" data-action="${action}" data-value="${escape(value)}"
+    ${pressed === undefined ? "" : `aria-pressed="${pressed}"`}
+    ${label ? `aria-label="${escape(label)}"` : ""}>${escape(text)}</button>`;
+}
+function notice(key, detail) {
+  const [label, copy] = statusText[key];
+  const type = key === "saved" ? "done" : ["loading", "private"].includes(key) ? "" : "warn";
+  return `<div class="notice ${type}" role="${type === "warn" ? "alert" : "status"}">
+    <strong>${label}</strong><p>${escape(detail ?? copy)}</p></div>`;
+}
+function response(result) {
+  if (!result) return '<p class="hint">아래에서 링크를 확인하면 받은 응답이 여기에 표시돼요.</p>';
+  if (result.state !== "public") return notice(result.state);
+  return `<section class="summary">
+    <h3>${escape(result.name)}</h3>
+    ${result.items === null ? "" : result.items.length === 0 ? '<p class="hint">공개된 물건이 없어요.</p>' :
+      `<dl class="inventory">${result.items.map(({ name, quantity }) =>
+        `<div><dt>${escape(name)}</dt><dd>${quantity}개</dd></div>`).join("")}</dl>`}
+    ${result.photo ? `<figure class="photo"><div class="textiles" role="img" aria-label="수납장에 포개어 놓은 담요를 그린 샘플"><span></span><span></span><span></span></div>
+      <figcaption class="minor">담요함 사진 샘플</figcaption></figure>` : ""}
+    ${result.items === null && !result.photo ? '<p class="hint">수납 이름만 볼 수 있어요.</p>' : ""}
+  </section>`;
+}
+function packingList(run) {
+  const fields = [["published", "링크를 받은 사람에게 건네기"], ["items", "물건 이름과 수량"], ["photo", "수납 사진"]];
+  return `<div class="stack">${fields.map(([key, label]) =>
+    `<label class="packing-line"><span>${label}</span>
+      <input type="checkbox" data-scope="${key}" ${run.draft[key] ? "checked" : ""}></label>`).join("")}
+    <p class="hint">공개 봉투에는 수납 이름이 기본으로 적혀요.</p>
+  </div>`;
+}
+function channels(run) {
+  const fields = [["published", "외부 관람"], ["items", "물건 목록"], ["photo", "수납 사진"]];
+  return `<div class="stack">${fields.map(([key, label]) =>
+    `<div class="channel"><span>${label}</span>${button(
+      run.draft[key] ? "보임" : "가림", "toggle", key, "choice", run.draft[key], label)}</div>`).join("")}
+    <p class="hint">외부 관람을 열면 수납 이름은 항상 나와요.</p>
+  </div>`;
+}
+function statusArea(run) {
+  if (run.busy) return notice("loading");
+  if (run.issue) return notice(run.issue);
+  return run.saved ? notice("saved", run.saved) : "";
+}
+function readout(run) {
+  return `<div data-readout>${readoutContents(run)}</div>`;
+}
+function readoutContents(run) {
+  if (!run.result) return response(null);
+  if (run.reviewedInput !== run.input.trim()) return '<p class="hint">토큰이 바뀌었어요. 새 내용을 다시 확인하세요.</p>';
+  return response(run.result);
+}
+function tokenForm(run, label) {
+  return `<form class="stack token-form" data-check>
+    <label for="token">라벨 토큰</label>
+    <input id="token" name="token" spellcheck="false" autocomplete="off" value="${escape(run.input)}">
+    <div class="row">
+      ${button("현재", "sample", "current")}
+      ${run.previous ? button("이전", "sample", "previous") : ""}
+      ${button("빈 소품함", "sample", "empty")}
+      ${button("미등록", "sample", "unknown")}
+    </div>
+    <div class="row">
+      ${button("게스트", "reviewer", "guest", "choice", run.reviewer === "guest")}
+      ${button("내 가상 세션", "reviewer", "session", "choice", run.reviewer === "session")}
+    </div>
+    <button class="action" type="submit">${label}</button>
+  </form>`;
+}
+function labelTools(run, label) {
+  if (currentLabel(run).status === "unassigned") return button("담요함에 다시 연결", "prepare", "link", "action");
+  return `<section class="stack"><h3>${label}</h3><div class="row">
+    ${button("비공개로", "prepare", "private")}
+    ${button("재발급", "prepare", "reissue")}
+    ${button("연결 해제", "prepare", "unlink")}
+  </div></section>`;
+}
+function reviewContents(run, action) {
+  if (!action) return "";
+  const [label, explanation] = operations[action];
+  const preview = action === "public"
+    ? response(publicContents({ ...currentLabel(run), public_scope: { items: run.draft.items, photo: run.draft.photo } })) : "";
+  return `<div class="stack">
+    <h3 id="review-title">${label}</h3>
+    <div class="notice warn"><p>${explanation}</p>
+      ${action === "public" ? '<p class="hint">링크가 다른 사람에게 전달될 수 있어요. 이미 내려받은 자료는 회수할 수 없어요.</p>' : ""}
+    </div>
+    ${preview}
+    <div class="row">${button(label, "commit", "", "action")}${button("검토 닫기", "cancel")}</div>
+  </div>`;
+}
+
+function envelope(run) {
+  return `<div class="envelope stack">
+    <span class="mark">${labelState(run)}</span>
+    <h2>담요함</h2>
+    <p>${escape(home.name)}에서 보내는 수납 정보</p>
+  </div>`;
+}
+function renderA(run) {
+  if (run.page === "cover") {
+    return `<header class="a-lid"><h2>수납 봉투</h2></header>${envelope(run)}
+      ${button(currentLabel(run).status === "unassigned" ? "봉투 뒷면 열기" : "공개할 내용 고르기",
+        "page", currentLabel(run).status === "unassigned" ? "back" : "write", "action")}
+      ${button("받는 사람 면 열기", "page", "recipient")}${button("라벨 관리", "page", "back")}`;
+  }
+  if (run.page === "write") {
+    return `${button("봉투 덮기", "page", "cover")}<section class="letter stack"><h2>무엇을 건넬까요?</h2>
+      ${packingList(run)}${button("봉인 전 펼쳐보기", "prepare-scope", "", "action")}</section>`;
+  }
+  if (run.page === "seal") return `<header><h2>봉인 전 펼쳐보기</h2></header><section class="letter">${reviewContents(run, run.pending)}</section>`;
+  if (run.page === "back") {
+    return `${button("봉투 앞면", "page", "cover")}<section class="letter stack"><h2>봉투 뒷면</h2>
+      <p>${labelState(run)}</p>${labelTools(run, "라벨 관리")}</section>`;
+  }
+  return `${button("봉투 앞면", "page", "cover")}<header><h2>받는 사람 면</h2></header>
+    <section class="letter">${readout(run)}</section>${tokenForm(run, "받은 내용 확인")}`;
+}
+
+function shutters(run) {
+  function shutter(field, title) {
+    return `<div class="shutter ${run.draft[field] ? "" : "closed"}"><strong>${title}</strong>
+      ${button(run.draft[field] ? "열림" : "닫힘", "toggle", field, "choice", run.draft[field], title)}</div>`;
+  }
+  return `<div class="shutters">
+    <div class="shutter name-window"><strong>담요함</strong>
+      ${button(run.draft.published ? "외부 창 열림" : "외부 창 닫힘", "toggle", "published", "choice", run.draft.published)}</div>
+    <div class="pair">${shutter("items", "물건 목록")}${shutter("photo", "사진")}</div>
+  </div>`;
+}
+function renderB(run) {
+  return `<header class="b-header"><p class="hint">${labelState(run)}</p><h2>공개 겹창</h2></header>
+    ${currentLabel(run).status === "linked"
+      ? shutters(run) + button("창 설정 적용", "prepare-scope", "", "action")
+      : '<p class="shutter">연결할 수납을 확인하세요.</p>'}
+    ${run.pending ? `<section class="b-bench">${reviewContents(run, run.pending)}</section>` : ""}
+    ${labelTools(run, "창 아래 라벨")}
+    <section class="b-bench stack"><h3>링크 검사</h3>${readout(run)}${tokenForm(run, "창 너머 확인")}</section>`;
+}
+
+function renderC(run) {
+  const audience = run.page === "audience";
+  return `<header class="c-bar"><h2>${audience ? "객석" : "조정실"}</h2>
+    ${audience ? button("조정실로", "page", "console") : button("객석으로", "page", "audience")}</header>
+    ${audience
+      ? `<section class="stage stack" aria-label="링크를 받은 사람의 화면">${readout(run)}</section>${tokenForm(run, "이 링크 재생")}`
+      : `<section class="c-console stack"><p class="hint">현재 라벨 · ${labelState(run)}</p>
+        ${currentLabel(run).status === "linked" ? channels(run) + button("관람 범위 확인", "prepare-scope", "", "action") : ""}
+        ${run.pending ? reviewContents(run, run.pending) : ""}
+        ${labelTools(run, "공개와 라벨 제어")}</section>`}`;
+}
+const renderers = { a: renderA, b: renderB, c: renderC };
+
+function renderGallery(run) {
+  const selected = run.selectedStory;
+  const sample = sampleWithLinkedLabel({
+    ...run, draft: { published: true, items: true, photo: false }
+  });
+  const publicSample = publicContents({ ...currentLabel(sample), public_scope: { items: true, photo: false } });
+  const review = reviewContents(sample, "public");
+  const components = {
+    a: [envelope(run), `<section class="letter">${packingList(sample)}</section>`, `<section class="letter">${review}</section>`],
+    b: [`<div class="shutter name-window"><h3>담요함</h3><p>외부 창 열림</p></div>`, shutters(sample), `<section class="b-bench">${review}</section>`],
+    c: [`<section class="stage">${response(publicSample)}</section>`, `<section class="c-console">${channels(sample)}</section>`, `<section class="c-console">${review}</section>`]
+  };
+  let body;
+  let heading;
+  if (selected.startsWith("component-")) {
+    const index = Number(selected.split("-")[1]);
+    heading = componentNames[run.key][index];
+    body = components[run.key][index];
+  } else {
+    heading = statusOptions[selected];
+    if (selected === "risk") body = review;
+    else if (selected === "empty-public") body = response(publicContents(run.server.labels.find(row => row.id === emptyLabelId)));
+    else body = notice(selected);
+    const wrapper = { a: "letter", b: "b-bench", c: "stage" }[run.key];
+    body = `<section class="${wrapper}">${body}</section>`;
+  }
+  return `<div class="product stack spaced gallery-view ${run.key}"><h2>${heading}</h2>${body}</div>`;
+}
+function sampleWithLinkedLabel(run) {
+  const label = { ...currentLabel(run), status: "linked", storage_unit_id: cabinetId, home_id: home.id };
+  return { ...run, server: { ...run.server, labels: [label] } };
+}
+
+function focusedKey() {
+  const target = document.activeElement;
+  if (!device.contains(target)) return null;
+  return { action: target.dataset.action, value: target.dataset.value, id: target.id };
+}
+function restoreFocus(key) {
+  const match = key?.id ? device.querySelector("#" + key.id) :
+    [...device.querySelectorAll("[data-action]")].find(control =>
+      key?.action === control.dataset.action && key.value === control.dataset.value && !control.disabled);
+  if (match && !match.disabled) {
+    match.focus({ preventScroll: true });
+    return;
+  }
+  const target = device.querySelector(".notice, h2");
+  target?.setAttribute("tabindex", "-1");
+  target?.focus();
+}
+function updateStudio() {
+  for (const button of document.querySelectorAll("[data-concept-choice], [data-mode]")) {
+    button.setAttribute("aria-pressed", String(button.dataset.conceptChoice === concept || button.dataset.mode === mode));
+  }
+  galleryTools.hidden = mode !== "gallery";
+  if (galleryTools.hidden) return;
+
+  const run = runs[concept];
+  const components = document.createElement("optgroup");
+  components.label = "컴포넌트";
+  componentNames[concept].forEach((name, index) => components.append(new Option(name, `component-${index}`)));
+  const statuses = document.createElement("optgroup");
+  statuses.label = "상태와 예외";
+  Object.entries(statusOptions).forEach(([key, name]) => statuses.append(new Option(name, key)));
+  storyControl.replaceChildren(components, statuses);
+  storyControl.value = run.selectedStory;
+  sessionControl.value = run.server.controls.session;
+  slowControl.checked = run.server.controls.slow;
+  failControl.checked = run.server.controls.fail;
+  limitControl.checked = run.server.controls.limit;
+}
+function render({ focus = false, rewind = false, scroll } = {}) {
+  const run = runs[concept];
+  const key = focus ? focusedKey() : null;
+  const top = rewind ? 0 : (scroll ?? device.scrollTop);
+  device.dataset.concept = concept;
+  device.innerHTML = mode === "gallery" ? renderGallery(run) :
+    `<div class="product stack spaced ${concept}">${statusArea(run)}${renderers[concept](run)}</div>`;
+  device.scrollTop = top;
+  if (mode === "gallery" || run.busy) {
+    device.querySelectorAll("button, input").forEach(control => { control.disabled = true; });
+  }
+  if (focus && mode === "play") restoreFocus(rewind ? null : key);
+}
+function refreshRun(run, options) {
+  if (concept === run.key && mode === "play") render(options);
+}
+function move(run, page) {
+  run.page = page;
+  run.pending = "";
+  run.issue = "";
+  run.saved = "";
+  render({ focus: true, rewind: true });
+}
+function prepare(run, action) {
+  run.pending = action;
+  run.issue = "";
+  run.saved = "";
+  if (concept === "a") {
+    run.origin = run.page;
+    run.page = "seal";
+  }
+  render({ focus: true, rewind: concept === "a" });
+  if (concept !== "a") {
+    const heading = device.querySelector("#review-title");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus();
+  }
+}
+
+async function request(run, operation, onSuccess) {
+  if (run.busy) return;
+  const { slow, fail } = run.server.controls;
+  run.server.controls.fail = false;
+  run.issue = "";
+  run.saved = "";
+  run.busy = true;
+  refreshRun(run, { focus: true, rewind: true });
+  try {
+    await new Promise(resolve => setTimeout(resolve, slow ? 2000 : 250));
+    if (fail) throw new Error("SIMULATED_FAILURE");
+    onSuccess(await operation());
+  } catch (error) {
+    run.issue = errorKeys[error.message] || "failed";
+  } finally {
+    run.busy = false;
+    refreshRun(run, { focus: device.contains(document.activeElement), rewind: true });
+    if (concept === run.key && mode === "gallery") failControl.checked = run.server.controls.fail;
+  }
+}
+function commit(run) {
+  const operation = run.pending;
+  if (!operation) return;
+  const actor = actors[run.server.controls.session];
+  const scope = { items: run.draft.items, photo: run.draft.photo };
+  const raw = run.raw;
+  request(run, async () => {
+    if (operation === "link") {
+      return { id: await linkLabel(run.server, raw, actor, cabinetId) };
+    }
+    const replacement = operation === "reissue" ? await newToken() : null;
+    const id = changeLabel(run.server, run.labelId, actor, operation, scope, replacement);
+    return { id, replacement };
+  }, ({ id, replacement }) => {
+    run.labelId = id;
+    if (replacement) {
+      run.previous = run.raw;
+      run.raw = replacement.token;
+    }
+    const label = currentLabel(run);
+    run.draft = { published: label.is_public, ...label.public_scope };
+    run.result = null;
+    run.pending = "";
+    run.saved = `${operations[operation][0]} 완료. 현재 라벨은 ${labelState(run)} 상태예요.`;
+    if (run.key === "a") run.page = "recipient";
+    if (run.key === "c") run.page = "audience";
+  });
+}
+
+document.querySelector(".toolbar").addEventListener("click", event => {
+  const control = event.target.closest("button");
+  if (!ready || !control) return;
+  const nextConcept = control.dataset.conceptChoice ?? concept;
+  const nextMode = control.dataset.mode ?? mode;
+  if (nextConcept === concept && nextMode === mode) return;
+  if (mode === "play") runs[concept].top = device.scrollTop;
+  concept = nextConcept;
+  mode = nextMode;
+  updateStudio();
+  render({ scroll: mode === "play" ? runs[concept].top : 0 });
+});
+
+storyControl.addEventListener("change", () => {
+  runs[concept].selectedStory = storyControl.value;
+  render({ rewind: true });
+});
+for (const [control, key] of [[sessionControl, "session"], [slowControl, "slow"], [failControl, "fail"], [limitControl, "limit"]]) {
+  control.addEventListener("change", () => {
+    const run = runs[concept];
+    run.server.controls[key] = key === "session" ? control.value : control.checked;
+    if (key === "limit" && !control.checked) run.server.requests.clear();
+    if (key === "session" && run.reviewer === "session") run.result = null;
+  });
+}
+
+device.addEventListener("input", event => {
+  if (mode !== "play" || event.target.name !== "token") return;
+  const run = runs[concept];
+  run.input = event.target.value;
+  device.querySelector("[data-readout]").innerHTML = readoutContents(run);
+});
+device.addEventListener("change", event => {
+  if (mode !== "play" || !event.target.dataset.scope) return;
+  const run = runs[concept];
+  run.draft[event.target.dataset.scope] = event.target.checked;
+});
+device.addEventListener("submit", event => {
+  if (!event.target.matches("[data-check]")) return;
+  event.preventDefault();
+  if (mode !== "play") return;
+  const run = runs[concept];
+  const token = run.input.trim();
+  if (!validToken.test(token)) {
+    run.issue = "invalid";
+    run.saved = "";
+    run.result = null;
+    render({ focus: true, rewind: true });
+    return;
+  }
+  const session = run.server.controls.session;
+  const actor = run.reviewer === "session" ? actors[session] : null;
+  run.result = null;
+  request(run, () => resolveLabel(run.server, token, actor), result => {
+    if (run.reviewer === "session" && session !== run.server.controls.session) return;
+    run.result = result;
+    run.reviewedInput = token;
+  });
+});
+
+device.addEventListener("click", event => {
+  const control = event.target.closest("[data-action]");
+  if (!control || mode !== "play") return;
+  const run = runs[concept];
+  if (run.busy) return;
+  const { action, value } = control.dataset;
+  if (action === "page") {
+    move(run, value);
+  } else if (action === "toggle") {
+    run.draft[value] = !run.draft[value];
+    run.pending = "";
+    run.issue = "";
+    run.saved = "";
+    render({ focus: true });
+  } else if (action === "prepare-scope") {
+    prepare(run, run.draft.published ? "public" : "private");
+  } else if (action === "prepare") {
+    prepare(run, value);
+  } else if (action === "cancel") {
+    if (run.key === "a") move(run, run.origin);
+    else {
+      run.pending = "";
+      run.issue = "";
+      render({ focus: true });
+    }
+  } else if (action === "commit") {
+    commit(run);
+  } else if (action === "sample" || action === "reviewer") {
+    if (action === "sample") {
+      run.input = { current: run.raw, previous: run.previous, empty: emptyToken, unknown: unknownToken }[value];
+    } else {
+      run.reviewer = value;
+    }
+    run.result = null;
+    run.issue = "";
+    render({ focus: true });
+  }
+});
+
+async function start() {
+  const keys = Object.keys(names);
+  const entries = await Promise.all(keys.map(async key => [key, await createRun(key)]));
+  Object.assign(runs, Object.fromEntries(entries));
+  ready = true;
+  updateStudio();
+  render({ rewind: true });
+}
+start().catch(() => {
+  device.innerHTML = '<div class="product stack"><h2>시연을 열지 못했어요</h2><p>파일을 로컬 브라우저에서 직접 열어 주세요.</p></div>';
+});
+</script>
+</body>
+</html>
